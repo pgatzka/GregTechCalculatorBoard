@@ -77,8 +77,9 @@ public final class EmbeddedPanelRenderer {
             renderSubCard(graphics, font, graph, frame, subNode, sx, sy, sw, sh, mouseX, mouseY);
         }
 
-        int addBtnY = y + h - 28;
-        renderAddRecipeButton(graphics, font, frame, x + 6, addBtnY, w - 12, 22, mouseX, mouseY);
+        int margin = (int) CanvasGroupFrame.EMBEDDED_MARGIN;
+        int addBtnY = y + h - 22 - margin;
+        renderAddRecipeButton(graphics, font, frame, x + margin, addBtnY, w - 2 * margin, 22, mouseX, mouseY);
 
         // Corner Grips, Resize Grip & Edge Hover Highlight
         CanvasGroupFrameRenderer.drawCornerGrip(graphics, x, y, borderCol, false, false);

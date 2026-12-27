@@ -431,7 +431,37 @@ public class RecipeNode {
         if (role != null && role.isFixedSize()) {
             return role.getDefaultCardWidth();
         }
+        return snapCardSizeToGrid(getStoredCardWidth());
+    }
+
+    /** The card width as set and saved, before it is rounded up to the grid. */
+    public int getStoredCardWidth() {
+        if (role != null && role.isFixedSize()) {
+            return role.getDefaultCardWidth();
+        }
         return Math.max(245, Math.min(500, cardWidth));
+    }
+
+    /** The explicit card height as set and saved (0 = automatic), before it is rounded up to the grid. */
+    public int getStoredCardHeight() {
+        if (role != null && role.isFixedSize()) {
+            return role.getDefaultCardHeight();
+        }
+        return Math.max(0, Math.min(600, cardHeight));
+    }
+
+    /** Rounds a card dimension up to the next multiple of the configured grid size. */
+    public static int snapCardSizeToGrid(int size) {
+        int gridSize = com.gtceu.calcboard.api.storage.BoardManager.getInstance().getGridSnapSize();
+        if (gridSize <= 1) return size;
+        return ((size + gridSize - 1) / gridSize) * gridSize;
+    }
+
+    /** Rounds a frame or note dimension up to the next multiple of the configured grid size. */
+    public static double snapCardSizeToGrid(double size) {
+        int gridSize = com.gtceu.calcboard.api.storage.BoardManager.getInstance().getGridSnapSize();
+        if (gridSize <= 1) return size;
+        return Math.ceil(size / gridSize - 1e-9) * gridSize;
     }
 
     public void setCardWidth(int cardWidth) {
@@ -446,7 +476,7 @@ public class RecipeNode {
         if (role != null && role.isFixedSize()) {
             return role.getDefaultCardHeight();
         }
-        return Math.max(0, Math.min(600, cardHeight));
+        return snapCardSizeToGrid(getStoredCardHeight());
     }
 
     public void setCardHeight(int cardHeight) {

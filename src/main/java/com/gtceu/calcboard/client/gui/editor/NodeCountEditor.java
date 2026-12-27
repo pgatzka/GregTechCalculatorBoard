@@ -37,7 +37,7 @@ public class NodeCountEditor {
 
         try {
             double parsed = Double.parseDouble(text);
-            if (parsed > 0 && Math.abs(parsed - oldVal) > 0.0001) {
+            if (parsed > 0 && Math.abs(parsed - oldVal) > com.gtceu.calcboard.api.solver.AutoRatioEngine.COUNT_PRECISION / 2) {
                 if (widget.getNode().isModule()) {
                     com.gtceu.calcboard.api.solver.FlowGraphModuleHandler.scaleModuleSubPage(widget.getNode(), parsed);
                 } else {
@@ -115,6 +115,6 @@ public class NodeCountEditor {
     }
 
     public static String formatCount(double count) {
-        return String.format("%.2f", count).replaceAll("\\.?0+$", "");
+        return String.format(java.util.Locale.ROOT, "%.6f", count).replaceAll("\\.?0+$", "");
     }
 }

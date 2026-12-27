@@ -721,7 +721,7 @@ public class NodeCardRenderer {
         graphics.drawString(font, title, x + 6, y + 6, node.isModule() ? 0xFFFFB3FF : (node.isBaseNode() ? 0xFFFFE066 : (node.isGenerator() ? 0xFF77FFAA : 0xFFE0E0E0)), false);
 
         // Count Text
-        String countStr = String.format("Count: %.2f", node.getMachineCount());
+        String countStr = "Count: " + com.gtceu.calcboard.client.gui.editor.NodeCountEditor.formatCount(node.getMachineCount());
         graphics.drawString(font, countStr, x + 6, y + NodeWidget.HEADER_HEIGHT + 6, 0xFF55FFFF, false);
 
         // Input & Output Port Color Dots

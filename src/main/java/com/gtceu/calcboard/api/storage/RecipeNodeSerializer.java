@@ -48,11 +48,11 @@ public final class RecipeNodeSerializer {
         }
         tag.putDouble("posX", node.getPosX());
         tag.putDouble("posY", node.getPosY());
-        if (node.getCardWidth() != 245) {
-            tag.putInt("cardWidth", node.getCardWidth());
+        if (node.getStoredCardWidth() != 245) {
+            tag.putInt("cardWidth", node.getStoredCardWidth());
         }
-        if (node.getCardHeight() > 0) {
-            tag.putInt("cardHeight", node.getCardHeight());
+        if (node.getStoredCardHeight() > 0) {
+            tag.putInt("cardHeight", node.getStoredCardHeight());
         }
         if (node.isFlipped()) {
             tag.putBoolean("isFlipped", true);

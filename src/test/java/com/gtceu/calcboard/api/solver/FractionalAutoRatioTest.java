@@ -12,6 +12,36 @@ import org.junit.jupiter.api.Test;
 public class FractionalAutoRatioTest {
 
     @Test
+    public void testFractionalAutoRatioKeepsSixDecimals() {
+        FlowGraph graph = new FlowGraph();
+        ResourceLocation plateId = ResourceLocation.tryParse("gtceu:aerogel_sheet");
+
+        RecipeNode extractor = RecipeNode.create(ResourceLocation.tryParse("gtceu:extractor"), "Extractor", 20, 30, GTVoltageTier.LV);
+        extractor.getOutputs().add(IngredientStack.item(plateId, "Aerogel Sheet", 1.0));
+        graph.addNode(extractor);
+
+        RecipeNode reactor = RecipeNode.create(ResourceLocation.tryParse("gtceu:chemical_reactor"), "Reactor", 240, 30, GTVoltageTier.LV);
+        reactor.setBaseNode(true);
+        reactor.setMachineCount(1.0);
+        reactor.getInputs().add(IngredientStack.item(plateId, "Aerogel Sheet", 1.0));
+        graph.addNode(reactor);
+
+        graph.addConnection(extractor.getId(), 0, reactor.getId(), 0);
+
+        graph.autoRatioFractional(reactor);
+
+        // 1/12 rounded to the 0.000001 count precision, not to 0.0833
+        Assertions.assertEquals(0.083333, extractor.getMachineCount(), 1e-9,
+                "Extractor machine count must be rounded to six decimals! Actual: " + extractor.getMachineCount());
+    }
+
+    @Test
+    public void testRoundFractionalCountUsesSixDecimals() {
+        Assertions.assertEquals(0.333333, AutoRatioEngine.roundFractionalCount(1.0 / 3.0), 1e-12);
+        Assertions.assertEquals(0.000001, AutoRatioEngine.roundFractionalCount(0.0000001), 1e-12);
+    }
+
+    @Test
     public void testFractionalAutoRatioExactDecimals() {
         FlowGraph graph = new FlowGraph();
         ResourceLocation plateId = ResourceLocation.tryParse("gtceu:aerogel_sheet");

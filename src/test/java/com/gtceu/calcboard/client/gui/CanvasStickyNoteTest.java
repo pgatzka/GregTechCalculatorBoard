@@ -55,8 +55,8 @@ public class CanvasStickyNoteTest {
         Assertions.assertEquals(CanvasStickyNote.COLOR_PURPLE, deserialized.getColor());
         Assertions.assertEquals(50.0, deserialized.getPosX());
         Assertions.assertEquals(60.0, deserialized.getPosY());
-        Assertions.assertEquals(200.0, deserialized.getWidth());
-        Assertions.assertEquals(150.0, deserialized.getHeight());
+        Assertions.assertEquals(208.0, deserialized.getWidth(), "200 rounded up to the 16px grid");
+        Assertions.assertEquals(160.0, deserialized.getHeight(), "150 rounded up to the 16px grid");
     }
 
     @Test

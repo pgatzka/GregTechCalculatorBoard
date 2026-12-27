@@ -43,13 +43,13 @@ public class NodeFlipTest {
 
         NodeWidget widget = new NodeWidget(node);
 
-        // Standard: Input on Left (100 + 6 = 106), Output on Right (100 + 250 - 6 = 344)
+        // Standard: Input on Left (100 + 6 = 106), Output on Right (width 250 rounds up to the 16px grid: 100 + 256 - 6 = 350)
         Assertions.assertEquals(106.0f, widget.getInputPortX(0), 0.001f);
-        Assertions.assertEquals(344.0f, widget.getOutputPortX(0), 0.001f);
+        Assertions.assertEquals(350.0f, widget.getOutputPortX(0), 0.001f);
 
-        // Flipped: Input on Right (344), Output on Left (106)
+        // Flipped: Input on Right (350), Output on Left (106)
         node.setFlipped(true);
-        Assertions.assertEquals(344.0f, widget.getInputPortX(0), 0.001f);
+        Assertions.assertEquals(350.0f, widget.getInputPortX(0), 0.001f);
         Assertions.assertEquals(106.0f, widget.getOutputPortX(0), 0.001f);
     }
 

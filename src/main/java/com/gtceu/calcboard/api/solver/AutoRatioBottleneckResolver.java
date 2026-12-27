@@ -153,7 +153,7 @@ public final class AutoRatioBottleneckResolver {
             double targetCount = Math.min(MAX_AUTO_RATIO_MACHINE_COUNT, rawScaled);
             double newCount = AutoRatioEngine.quantizeMachineCount(graph, p, targetCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, integerCounts);
 
-            if (newCount <= currentCount + 1e-4) continue;
+            if (newCount <= currentCount + AutoRatioEngine.COUNT_PRECISION) continue;
 
             p.setMachineCount(newCount);
             if (p.isCompoundNode()) {

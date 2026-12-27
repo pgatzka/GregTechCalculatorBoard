@@ -293,7 +293,7 @@ public final class HarmonizedRatioOptimizer {
         for (RecipeNode sub : subNodes) {
             if (sub == null || sub.isReroute() || !sub.isOperational(graph)) continue;
             double target = computeSubNodeDemandMatch(graph, poolFrame, sub);
-            if (target > 0.0 && Math.abs(sub.getMachineCount() - target) > 0.0001) {
+            if (target > 0.0 && Math.abs(sub.getMachineCount() - target) > AutoRatioEngine.COUNT_PRECISION) {
                 sub.setMachineCount(target);
                 changed++;
             }
@@ -489,12 +489,12 @@ public final class HarmonizedRatioOptimizer {
     }
 
     private static double roundFractional(double value) {
-        return Math.max(0.0001, Math.round(value * 10000.0) / 10000.0);
+        return AutoRatioEngine.roundFractionalCount(value);
     }
 
     private static boolean updateNodeCount(RecipeNode node, double newCount) {
         double oldCount = node.getMachineCount();
-        if (Math.abs(oldCount - newCount) > 0.0001) {
+        if (Math.abs(oldCount - newCount) > AutoRatioEngine.COUNT_PRECISION) {
             node.setMachineCount(newCount);
             return true;
         }

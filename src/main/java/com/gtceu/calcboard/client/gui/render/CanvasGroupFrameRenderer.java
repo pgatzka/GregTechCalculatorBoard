@@ -379,8 +379,9 @@ public class CanvasGroupFrameRenderer {
             return true;
         }
 
-        int addBtnY = y + h - 28;
-        if (canvasMouseY >= addBtnY && canvasMouseY <= addBtnY + 22 && canvasMouseX >= x + 6 && canvasMouseX <= x + w - 6) {
+        int margin = (int) CanvasGroupFrame.EMBEDDED_MARGIN;
+        int addBtnY = y + h - 22 - margin;
+        if (canvasMouseY >= addBtnY && canvasMouseY <= addBtnY + 22 && canvasMouseX >= x + margin && canvasMouseX <= x + w - margin) {
             BoardTooltipRenderer.renderTooltip(graphics, font, Component.literal("§a+ ").append(Component.translatable("gui.gtcalcboard.frame.tooltip_add_recipe")), mouseX, mouseY);
             return true;
         }

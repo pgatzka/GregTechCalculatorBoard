@@ -29,19 +29,19 @@ public class SharedPoolFoldedTest {
         frame.setSharedMachineFrame(true);
 
         Assertions.assertFalse(frame.isFolded());
-        Assertions.assertEquals(450.0, frame.getWidth(), 0.001);
+        Assertions.assertEquals(464.0, frame.getWidth(), 0.001);
         Assertions.assertEquals(320.0, frame.getHeight(), 0.001);
 
         frame.setFolded(true);
         Assertions.assertTrue(frame.isFolded());
         Assertions.assertEquals(450.0, frame.getSavedUnfoldedWidth(), 0.001);
         Assertions.assertEquals(320.0, frame.getSavedUnfoldedHeight(), 0.001);
-        Assertions.assertEquals(280.0, frame.getWidth(), 0.001);
-        Assertions.assertEquals(88.0, frame.getHeight(), 0.001);
+        Assertions.assertEquals(288.0, frame.getWidth(), 0.001);
+        Assertions.assertEquals(96.0, frame.getHeight(), 0.001);
 
         frame.setFolded(false);
         Assertions.assertFalse(frame.isFolded());
-        Assertions.assertEquals(450.0, frame.getWidth(), 0.001);
+        Assertions.assertEquals(464.0, frame.getWidth(), 0.001);
         Assertions.assertEquals(320.0, frame.getHeight(), 0.001);
     }
 
@@ -56,11 +56,11 @@ public class SharedPoolFoldedTest {
         var cmd = new com.gtceu.calcboard.api.history.command.ToggleFrameFoldCommand(frame.getId(), false, true);
         cmd.redo(graph);
         Assertions.assertTrue(frame.isFolded());
-        Assertions.assertEquals(88.0, frame.getHeight(), 0.001);
+        Assertions.assertEquals(96.0, frame.getHeight(), 0.001);
 
         cmd.undo(graph);
         Assertions.assertFalse(frame.isFolded());
-        Assertions.assertEquals(300.0, frame.getHeight(), 0.001);
+        Assertions.assertEquals(304.0, frame.getHeight(), 0.001);
     }
 
     @Test
@@ -85,8 +85,8 @@ public class SharedPoolFoldedTest {
         Assertions.assertTrue(restored.getContainedNodeIds().contains("node_chem_2"));
 
         restored.setFolded(false);
-        Assertions.assertEquals(500.0, restored.getWidth(), 0.001);
-        Assertions.assertEquals(350.0, restored.getHeight(), 0.001);
+        Assertions.assertEquals(512.0, restored.getWidth(), 0.001);
+        Assertions.assertEquals(352.0, restored.getHeight(), 0.001);
     }
 
     @Test

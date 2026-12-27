@@ -346,7 +346,7 @@ public final class FlowBalanceMatrixSolver {
             if (n == null || n.isReroute()) continue;
             double oldCount = n.getMachineCount();
             double newCount = Math.max(0.001, oldCount * targetEfficiency);
-            if (Math.abs(oldCount - newCount) > 0.0001) {
+            if (Math.abs(oldCount - newCount) > AutoRatioEngine.COUNT_PRECISION) {
                 n.setMachineCount(newCount);
                 changedCount++;
             }

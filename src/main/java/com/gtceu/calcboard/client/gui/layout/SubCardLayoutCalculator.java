@@ -32,7 +32,7 @@ public final class SubCardLayoutCalculator {
         int cardY = (int) subNode.getPosY();
         int cardW = subNode.getCardWidth() > 0
                 ? subNode.getCardWidth()
-                : (int) Math.max(200.0, (frame != null ? frame.getWidth() - 12.0 : 200.0));
+                : (int) Math.max(200.0, (frame != null ? frame.getWidth() - 2 * CanvasGroupFrame.EMBEDDED_MARGIN : 200.0));
         int cardH = subNode.getCardHeight() > 0 ? subNode.getCardHeight() : 56;
 
         RectBounds cardBounds = new RectBounds(cardX, cardY, cardW, cardH);

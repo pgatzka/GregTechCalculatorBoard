@@ -1,0 +1,184 @@
+# Changes in this fork
+
+Everything that differs from upstream version 2.4.4, kept up to date so
+the fork can be merged back with full knowledge of what changed.
+
+## New features
+
+### Selectable grid size
+
+The grid can be set to 4, 8, 16 or 32 px; before, it was fixed at 16 px
+in the interface. A button on the "Enable Automatic Grid Snap" row of
+the HUD settings tab shows the current size and cycles to the next one
+(4, 8, 16, 32, then 4 again). The toolbar entry shows the live size,
+for example "Grid Snap (8px): ON". The default stays 16 px.
+
+`BoardSettings.GRID_SNAP_SIZES` and `cycleGridSnapSize()` are new. A
+stored size outside the four values is kept until the button is
+clicked, which moves to the next larger allowed size. A new test covers
+the size cycle.
+
+### Sizes follow the grid
+
+The width and height of node cards, frames and sticky notes are always
+rounded up to the next multiple of the grid size, whether or not grid
+snap is on. Changing the grid size re-fits everything immediately.
+
+`RecipeNode.snapCardSizeToGrid` does the rounding. The rounded size is
+returned by `getCardWidth()` and `getCardHeight()` of `RecipeNode` and
+by `getWidth()` and `getHeight()` of `CanvasGroupFrame` and
+`CanvasStickyNote`.
+
+Visible effect on existing boards: at the 16 px grid a standard card is
+256 px wide instead of 245 px and up to 15 px taller, and frames and
+notes grow by up to 15 px in each direction. Tightly packed elements
+can touch or overlap. Positions are not rounded; they land on the grid
+only when grid snap is on or Ctrl is held.
+
+A new test checks the rounding for all four grid sizes. Expected pixel
+values were updated to the rounded sizes in `NodeFlipTest`,
+`RecipeNodeCompositionTest`, `InteractionScenarioTest`,
+`BoardJsonSerializerTest`, `CanvasGroupFrameTest`,
+`CanvasStickyNoteTest`, `SharedPoolEmbeddedPanelTest` and
+`SharedPoolFoldedTest`.
+
+### Auto ratio precision of 0.000001
+
+Auto ratio computes fractional machine counts to six decimals instead
+of four, which leaves smaller surpluses and deficits in the balanced
+flow. The smallest possible count dropped from 0.0001 to 0.000001. New
+tests cover the six-decimal rounding.
+
+### Six-decimal count display
+
+Counts are shown with up to six decimals, trailing zeros trimmed, so
+the higher auto ratio precision is visible. This applies to the count
+box on node cards, the compact card, the inspector, the shift-connect
+message and the "Exact Count" tooltip.
+
+Not changed: the count on cards embedded in a frame panel and the frame
+totals still show two decimals, because their slots have a fixed width.
+
+## Changes and fixes
+
+### One shared count precision in the auto ratio solver
+
+`AutoRatioEngine.COUNT_PRECISION` and
+`AutoRatioEngine.roundFractionalCount` replace the scattered `0.0001`
+rounding in the engine, the steady-state loop scaling and
+`HarmonizedRatioOptimizer`.
+
+Count comparisons in the bottleneck resolver, the relaxation solver,
+the group auto ratio and the flow balance solver use the same
+precision. Before, the solver stopped refining once counts differed by
+less than 0.0001.
+
+Not changed: rate thresholds (rates of 0.0001 or below still count as
+zero), the target output rate dialog and frame or module scaling, which
+still round counts to 0.0001.
+
+### Count editor no longer truncates the count
+
+Editing a count started from a two-decimal text, so opening and closing
+the editor on a count such as 0.0833 could overwrite it with 0.08.
+Editing now starts from the six-decimal value.
+
+### Count editor applies small changes
+
+A typed count is applied from a difference of 0.000001. Before, a
+change smaller than 0.0001 was silently ignored.
+
+### Count format independent of the system locale
+
+The count is formatted with a decimal point regardless of the system
+locale. The editor parses with a point, so a locale that formats with a
+comma produced text the editor could not read back.
+
+### Small grid sizes take effect for nodes
+
+Dragging and resizing nodes forced a minimum grid of 16 px, even when a
+smaller size was stored. That limit is removed, so 4 and 8 px work for
+nodes. Frames and notes already used the configured size.
+
+### Grid labels without a fixed size
+
+The fixed "(16px)" was removed from the grid snap labels in the
+settings and the toolbar, in `en_us`, `ko_kr`, `ru_ru` and `zh_cn`. The
+toolbar adds the live size itself.
+
+### Saved sizes stay independent of the grid
+
+Save files keep the size that was set, not the size rounded to the
+grid, so switching the grid size back restores the tighter fit and
+existing saves load unchanged.
+
+`RecipeNode.getStoredCardWidth()` and `getStoredCardHeight()` are new
+and used by `RecipeNodeSerializer`. Frames and notes save their fields
+directly, as before.
+
+### Web export sizes match the game
+
+`BoardJsonSerializer` rounds card heights to the grid the same way the
+in-game layout does, and reads frame and note sizes through the rounded
+getters, so exported sizes match what is drawn in the game.
+
+### Frame and note hit areas follow the rounded size
+
+The body, header and resize grip of frames and sticky notes are tested
+against the rounded size, so the clickable areas match what is drawn.
+
+### Embedded cards follow the grid
+
+Cards embedded in a frame panel are sized to the grid like every other
+card. Their height is rounded up to the grid and they are stacked with
+the rounded heights, so they do not overlap. Their width is the largest
+multiple of the grid that fits inside the frame.
+
+When the cards do not fit, the frame grows: it is widened until the
+narrowest allowed card fits, and its minimum height is computed from
+the rounded card heights. `CanvasGroupFrame.embeddedCardHeight` is new
+and shared by the frame layout and the web export. A new test checks
+this for all four grid sizes.
+
+### Frame margin of 8 px
+
+The space between a frame border and its embedded cards is 8 px instead
+of 6 px, so it lines up with the 4 and 8 px grids. The same 8 px is
+used for the gap below the summary bar, the gap between embedded cards
+and the gap below the "add recipe" button, which is inset by 8 px on
+both sides. `CanvasGroupFrame.EMBEDDED_MARGIN` holds the value.
+
+## Misc
+
+### Dependencies from Modrinth
+
+CoFH Core, Thermal Foundation, Thermal Expansion, Thermal Cultivation,
+Create, Create New Age, AE2 and the JEI runtime are resolved from the
+Modrinth maven instead of local folders, so the build works on a clean
+machine. Each is pinned by a `*_modrinth_id` property in
+`gradle.properties`.
+
+The `start_fork` GTCEu variant and its LDLib still come from local
+folders.
+
+### Gradle wrapper 8.14.9
+
+The wrapper was updated from 8.1.1 to 8.14.9, the newest release that
+ForgeGradle 6 targets. The build now also runs on JDK 21 and 25.
+
+### JaCoCo coverage
+
+`gradlew test` writes an HTML and XML coverage report for the `main`
+and `clipboard` source sets to `build/reports/jacoco/test`.
+
+### CI build
+
+`.github/workflows/build.yml` builds and tests on every push to `main`
+and on pull requests, and uploads the mod jar as the `mod-jar`
+artifact.
+
+### Git setup
+
+`gradlew` is marked executable, `.gitattributes` enforces LF line
+endings (CRLF for `*.bat`), and `.gitignore` was trimmed to
+`/.gradle/`, `/build/`, `/config/` and `/logs/`.

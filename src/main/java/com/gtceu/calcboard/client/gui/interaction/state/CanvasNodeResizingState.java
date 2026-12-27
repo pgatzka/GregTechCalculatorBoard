@@ -80,7 +80,7 @@ public final class CanvasNodeResizingState implements CanvasInteractionState {
         double rawDeltaX = canvasX - ctx.getResizeStartCanvasX();
         double rawDeltaY = canvasY - ctx.getResizeStartCanvasY();
         boolean isSnap = com.gtceu.calcboard.client.util.ClientSafetyHelper.isControlDown() || BoardManager.getInstance().isGridSnapEnabled();
-        int gridSize = Math.max(16, BoardManager.getInstance().getGridSnapSize());
+        int gridSize = Math.max(1, BoardManager.getInstance().getGridSnapSize());
 
         int newWidth;
         int newHeight;

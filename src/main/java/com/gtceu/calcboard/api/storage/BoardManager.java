@@ -219,6 +219,7 @@ public class BoardManager {
 
     public int getGridSnapSize() { return settings.getGridSnapSize(); }
     public void setGridSnapSize(int size) { settings.setGridSnapSize(size); }
+    public int cycleGridSnapSize() { return settings.cycleGridSnapSize(); }
 
     public boolean isShowDebugInfo() { return settings.isShowDebugInfo(); }
     public void setShowDebugInfo(boolean show) { settings.setShowDebugInfo(show); }

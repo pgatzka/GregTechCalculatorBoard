@@ -85,7 +85,7 @@ public final class GroupAutoRatioEngine {
             }
             double oldVal = n.getMachineCount();
             double newVal = clonedNode.getMachineCount();
-            if (Math.abs(oldVal - newVal) > 1e-4) {
+            if (Math.abs(oldVal - newVal) > AutoRatioEngine.COUNT_PRECISION) {
                 n.setMachineCount(newVal);
                 changedCount++;
             }

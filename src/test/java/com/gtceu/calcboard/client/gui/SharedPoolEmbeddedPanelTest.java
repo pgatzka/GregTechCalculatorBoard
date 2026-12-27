@@ -468,22 +468,58 @@ public class SharedPoolEmbeddedPanelTest {
 
         Assertions.assertEquals(PoolViewMode.EMBEDDED_PANEL, frame.getViewMode());
 
-        // Test right edge resize hover
-        var eastDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 460.0, 150.0);
+        // Test right edge resize hover (width 360 rounds up to 368, height 200 to 208)
+        var eastDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 468.0, 150.0);
         Assertions.assertEquals(com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.ResizeDirection.EAST, eastDir);
 
         // Test south-east corner resize hover
-        var seDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 460.0, 300.0);
+        var seDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 468.0, 308.0);
         Assertions.assertEquals(com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.ResizeDirection.SOUTH_EAST, seDir);
 
         // Test getClickedAction returns RESIZE
-        var action = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getClickedAction(frame, 460.0, 150.0);
+        var action = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getClickedAction(frame, 468.0, 150.0);
         Assertions.assertEquals(com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.FrameAction.RESIZE, action);
 
         // Folded card must NOT allow resize
         frame.setViewMode(PoolViewMode.FOLDED_CARD);
-        var foldedDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 460.0, 150.0);
+        var foldedDir = com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.getResizeDirection(frame, 468.0, 150.0);
         Assertions.assertEquals(com.gtceu.calcboard.client.gui.render.CanvasGroupFrameRenderer.ResizeDirection.NONE, foldedDir);
+    }
+
+    @Test
+    public void testEmbeddedCardsFollowGridAndFitFrame() {
+        var bm = com.gtceu.calcboard.api.storage.BoardManager.getInstance();
+        bm.resetToDefault();
+        try {
+            for (int gridSize : new int[]{4, 8, 16, 32}) {
+                bm.setGridSnapSize(gridSize);
+
+                FlowGraph graph = new FlowGraph();
+                CanvasGroupFrame frame = new CanvasGroupFrame("sp_grid_" + gridSize, "Grid Pool", CanvasGroupFrame.COLOR_EMERALD, 100, 100, 150, 80);
+                frame.setSharedMachineFrame(true);
+                graph.addFrame(frame);
+
+                RecipeNode r1 = RecipeNode.create("Recipe 1", 100, 20, GTVoltageTier.HV);
+                r1.getInputs().add(IngredientStack.fluid(ResourceLocation.tryParse("minecraft:water"), "Water", 1000.0));
+                r1.getOutputs().add(IngredientStack.fluid(ResourceLocation.tryParse("gtceu:hydrogen"), "Hydrogen", 2000.0));
+                graph.addNode(r1);
+                frame.addRecipeInline(r1, graph);
+                frame.relayoutEmbeddedCards(graph);
+
+                String at = " at grid " + gridSize;
+                Assertions.assertEquals(0, r1.getCardWidth() % gridSize, "card width" + at);
+                Assertions.assertEquals(0, r1.getCardHeight() % gridSize, "card height" + at);
+                Assertions.assertEquals(0.0, frame.getWidth() % gridSize, 0.001, "frame width" + at);
+                Assertions.assertEquals(0.0, frame.getHeight() % gridSize, 0.001, "frame height" + at);
+
+                // The frame grows so that the card fits inside it
+                Assertions.assertTrue(r1.getPosX() >= frame.getPosX(), "card left edge" + at);
+                Assertions.assertTrue(r1.getPosX() + r1.getCardWidth() <= frame.getPosX() + frame.getWidth(), "card right edge" + at);
+                Assertions.assertTrue(r1.getPosY() + r1.getCardHeight() <= frame.getPosY() + frame.getHeight(), "card bottom edge" + at);
+            }
+        } finally {
+            bm.resetToDefault();
+        }
     }
 
     @Test
@@ -501,17 +537,17 @@ public class SharedPoolEmbeddedPanelTest {
 
         frame.relayoutEmbeddedCards(graph);
         double minH = frame.computeMinEmbeddedHeight(graph);
-        Assertions.assertEquals(minH, frame.getHeight(), 0.001);
+        Assertions.assertEquals(RecipeNode.snapCardSizeToGrid(minH), frame.getHeight(), 0.001);
 
         // User resizes frame height larger
         frame.setHeight(minH + 100.0);
         frame.relayoutEmbeddedCards(graph);
-        Assertions.assertEquals(minH + 100.0, frame.getHeight(), 0.001);
+        Assertions.assertEquals(RecipeNode.snapCardSizeToGrid(minH + 100.0), frame.getHeight(), 0.001);
 
         // autoFit resets height back to minRequired
         boolean fitted = frame.autoFit(graph, CanvasGroupFrame.DEFAULT_PADDING);
         Assertions.assertTrue(fitted);
-        Assertions.assertEquals(minH, frame.getHeight(), 0.001);
+        Assertions.assertEquals(RecipeNode.snapCardSizeToGrid(minH), frame.getHeight(), 0.001);
     }
 
     @Test

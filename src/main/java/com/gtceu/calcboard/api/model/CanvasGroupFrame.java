@@ -38,6 +38,8 @@ public class CanvasGroupFrame {
     public static final double MIN_WIDTH = 120.0;
     public static final double MIN_SHARED_FRAME_WIDTH = 280.0;
     public static final double MIN_HEIGHT = 80.0;
+    /** Space between the frame border and its embedded cards, and between the cards. */
+    public static final double EMBEDDED_MARGIN = 8.0;
     public static final double DEFAULT_PADDING = 24.0;
 
     private String id;
@@ -226,7 +228,7 @@ public class CanvasGroupFrame {
                 int h = n.getCardHeight() > 0 ? n.getCardHeight() : (n.isReroute() ? 32 : 160);
                 double cx = n.getPosX() + w / 2.0;
                 double cy = n.getPosY() + h / 2.0;
-                if (isPointInside(cx, cy) || (n.getPosX() < posX + width && n.getPosX() + w > posX && n.getPosY() < posY + height && n.getPosY() + h > posY)) {
+                if (isPointInside(cx, cy) || (n.getPosX() < posX + getWidth() && n.getPosX() + w > posX && n.getPosY() < posY + getHeight() && n.getPosY() + h > posY)) {
                     targets.add(n);
                 }
             }
@@ -245,17 +247,17 @@ public class CanvasGroupFrame {
     }
 
     public boolean isPointInside(double canvasX, double canvasY) {
-        return canvasX >= posX && canvasX <= posX + width && canvasY >= posY && canvasY <= posY + height;
+        return canvasX >= posX && canvasX <= posX + getWidth() && canvasY >= posY && canvasY <= posY + getHeight();
     }
 
     public boolean isPointInHeader(double canvasX, double canvasY) {
-        return canvasX >= posX && canvasX <= posX + width && canvasY >= posY && canvasY <= posY + HEADER_HEIGHT;
+        return canvasX >= posX && canvasX <= posX + getWidth() && canvasY >= posY && canvasY <= posY + HEADER_HEIGHT;
     }
 
     public boolean isPointInResizeGrip(double canvasX, double canvasY) {
         double gripSize = 14.0;
-        return canvasX >= posX + width - gripSize && canvasX <= posX + width
-                && canvasY >= posY + height - gripSize && canvasY <= posY + height;
+        return canvasX >= posX + getWidth() - gripSize && canvasX <= posX + getWidth()
+                && canvasY >= posY + getHeight() - gripSize && canvasY <= posY + getHeight();
     }
 
     public boolean containsNode(String nodeId) {
@@ -467,7 +469,7 @@ public class CanvasGroupFrame {
     }
 
     public double getWidth() {
-        return width;
+        return RecipeNode.snapCardSizeToGrid(width);
     }
 
     public void setWidth(double width) {
@@ -476,7 +478,7 @@ public class CanvasGroupFrame {
     }
 
     public double getHeight() {
-        return height;
+        return RecipeNode.snapCardSizeToGrid(height);
     }
 
     public void setHeight(double height) {
@@ -806,16 +808,37 @@ public class CanvasGroupFrame {
 
     public double computeMinEmbeddedHeight(FlowGraph graph) {
         List<RecipeNode> nodes = getEnclosedNodes(graph);
-        double currentY = this.posY + HEADER_HEIGHT + 20.0 + 6.0;
+        double currentY = this.posY + HEADER_HEIGHT + 20.0 + EMBEDDED_MARGIN;
         for (RecipeNode node : nodes) {
             if (node == null || node.isReroute()) continue;
-            int portRows = Math.max(node.getInputs().size(), node.getOutputs().size());
-            double portRowsH = portRows > 0 ? portRows * 16.0 + 4.0 : 16.0;
-            double cardH = Math.max(40.0, 16.0 + portRowsH + 4.0);
-            currentY += cardH + 6.0;
+            double cardH = embeddedCardHeight(node);
+            currentY += cardH + EMBEDDED_MARGIN;
         }
         double addBtnH = 22.0;
-        return Math.max(MIN_HEIGHT, (currentY + addBtnH + 6.0) - this.posY);
+        return Math.max(MIN_HEIGHT, (currentY + addBtnH + EMBEDDED_MARGIN) - this.posY);
+    }
+
+    /** Height of a card embedded in this frame, rounded up to the grid. */
+    public static double embeddedCardHeight(RecipeNode node) {
+        int portRows = Math.max(node.getInputs().size(), node.getOutputs().size());
+        double portRowsH = portRows > 0 ? portRows * 16.0 + 4.0 : 16.0;
+        return RecipeNode.snapCardSizeToGrid(Math.max(40.0, 16.0 + portRowsH + 4.0));
+    }
+
+    /**
+     * Width of the cards embedded in this frame: the largest multiple of the grid
+     * that fits inside the frame. The frame is widened when even the smallest card does not fit.
+     */
+    private double fitEmbeddedCardWidth() {
+        int gridSize = Math.max(1, com.gtceu.calcboard.api.storage.BoardManager.getInstance().getGridSnapSize());
+        double minCardW = RecipeNode.snapCardSizeToGrid(245.0);
+        double maxCardW = Math.floor(500.0 / gridSize) * gridSize;
+        double cardW = Math.floor((getWidth() - 2 * EMBEDDED_MARGIN) / gridSize) * gridSize;
+        cardW = Math.max(minCardW, Math.min(maxCardW, cardW));
+        if (cardW + 2 * EMBEDDED_MARGIN > getWidth()) {
+            this.width = cardW + 2 * EMBEDDED_MARGIN;
+        }
+        return cardW;
     }
 
     public void relayoutEmbeddedCards(FlowGraph graph) {
@@ -830,22 +853,20 @@ public class CanvasGroupFrame {
             }
             return;
         }
-        double cardW = Math.max(200.0, this.width - 12.0);
-        double cardX = this.posX + 6.0;
-        double currentY = this.posY + HEADER_HEIGHT + 20.0 + 6.0;
+        double cardW = fitEmbeddedCardWidth();
+        double cardX = this.posX + EMBEDDED_MARGIN;
+        double currentY = this.posY + HEADER_HEIGHT + 20.0 + EMBEDDED_MARGIN;
 
         for (RecipeNode node : nodes) {
             if (node == null || node.isReroute()) continue;
-            int portRows = Math.max(node.getInputs().size(), node.getOutputs().size());
-            double portRowsH = portRows > 0 ? portRows * 16.0 + 4.0 : 16.0;
-            double cardH = Math.max(40.0, 16.0 + portRowsH + 4.0);
+            double cardH = embeddedCardHeight(node);
 
             node.setPosX(cardX);
             node.setPosY(currentY);
             node.setCardWidth((int) cardW);
             node.setCardHeight((int) cardH);
 
-            currentY += cardH + 6.0;
+            currentY += cardH + EMBEDDED_MARGIN;
         }
 
         double minRequiredH = computeMinEmbeddedHeight(graph);

@@ -41,7 +41,7 @@ public final class AutoRatioRelaxationSolver {
             }
 
             double currentDelta = computeMaxDelta(graph, countsBeforePass);
-            if (currentDelta < 1e-4) {
+            if (currentDelta < AutoRatioEngine.COUNT_PRECISION) {
                 break;
             }
 

@@ -54,17 +54,17 @@ public class CanvasStickyNote {
     }
 
     public boolean isPointInside(double canvasX, double canvasY) {
-        return canvasX >= posX && canvasX <= posX + width && canvasY >= posY && canvasY <= posY + height;
+        return canvasX >= posX && canvasX <= posX + getWidth() && canvasY >= posY && canvasY <= posY + getHeight();
     }
 
     public boolean isPointInHeader(double canvasX, double canvasY) {
-        return canvasX >= posX && canvasX <= posX + width && canvasY >= posY && canvasY <= posY + HEADER_HEIGHT;
+        return canvasX >= posX && canvasX <= posX + getWidth() && canvasY >= posY && canvasY <= posY + HEADER_HEIGHT;
     }
 
     public boolean isPointInResizeGrip(double canvasX, double canvasY) {
         double gripSize = 12.0;
-        return canvasX >= posX + width - gripSize && canvasX <= posX + width
-                && canvasY >= posY + height - gripSize && canvasY <= posY + height;
+        return canvasX >= posX + getWidth() - gripSize && canvasX <= posX + getWidth()
+                && canvasY >= posY + getHeight() - gripSize && canvasY <= posY + getHeight();
     }
 
     public void cycleColor() {
@@ -128,9 +128,9 @@ public class CanvasStickyNote {
     public double getPosY() { return posY; }
     public void setPosY(double posY) { this.posY = posY; }
     public void setPos(double posX, double posY) { this.posX = posX; this.posY = posY; }
-    public double getWidth() { return width; }
+    public double getWidth() { return RecipeNode.snapCardSizeToGrid(width); }
     public void setWidth(double width) { this.width = Math.max(MIN_WIDTH, width); }
-    public double getHeight() { return height; }
+    public double getHeight() { return RecipeNode.snapCardSizeToGrid(height); }
     public void setHeight(double height) { this.height = Math.max(MIN_HEIGHT, height); }
 }
 

@@ -285,7 +285,7 @@ public final class NodeLayoutCalculator {
         int extraHidden = node.getTotalHiddenCount() > 0 ? 14 : 0;
         int contentEndY = contentStartY + Math.max(1, maxRows) * 18 + 8 + extraHidden;
         int autoHeight = contentEndY - y;
-        int cardHeight = Math.max(autoHeight, node.getCardHeight());
+        int cardHeight = RecipeNode.snapCardSizeToGrid(Math.max(autoHeight, node.getCardHeight()));
 
         RectBounds cardBounds = new RectBounds(x, y, cardW, cardHeight);
         RectBounds resizeHandleBounds = new RectBounds(x + cardW - 12, y + cardHeight - 12, 12, 12);

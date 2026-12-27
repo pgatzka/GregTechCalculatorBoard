@@ -97,7 +97,7 @@ public final class CanvasNodeDraggingState implements CanvasInteractionState {
 
     private void applyNodeDrag(CanvasInteractionContext ctx, double curCanvasX, double curCanvasY) {
         boolean isSnap = com.gtceu.calcboard.client.util.ClientSafetyHelper.isControlDown() || BoardManager.getInstance().isGridSnapEnabled();
-        int gridSize = Math.max(16, BoardManager.getInstance().getGridSnapSize());
+        int gridSize = Math.max(1, BoardManager.getInstance().getGridSnapSize());
 
         if (isSnap) {
             applySnappedDrag(ctx, curCanvasX, curCanvasY, gridSize);

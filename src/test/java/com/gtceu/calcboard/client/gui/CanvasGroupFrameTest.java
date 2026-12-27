@@ -27,8 +27,9 @@ public class CanvasGroupFrameTest {
         Assertions.assertEquals(CanvasGroupFrame.COLOR_BLUE, frame.getColor());
         Assertions.assertEquals(50, frame.getPosX(), 0.001);
         Assertions.assertEquals(60, frame.getPosY(), 0.001);
-        Assertions.assertEquals(300, frame.getWidth(), 0.001);
-        Assertions.assertEquals(200, frame.getHeight(), 0.001);
+        // Sizes are rounded up to the 16px grid
+        Assertions.assertEquals(304, frame.getWidth(), 0.001);
+        Assertions.assertEquals(208, frame.getHeight(), 0.001);
 
         frame.cycleColor();
         Assertions.assertEquals(CanvasGroupFrame.COLOR_EMERALD, frame.getColor());
@@ -210,7 +211,7 @@ public class CanvasGroupFrameTest {
     public void testMultiEdgeResizeGeometry() {
         CanvasGroupFrame frame = new CanvasGroupFrame("f1", "Resize Test", CanvasGroupFrame.COLOR_BLUE, 100, 100, 300, 200);
 
-        // 1. Expand West (Left): drag deltaX = -50 (moves left to posX = 50, width = 350)
+        // 1. Expand West (Left): drag deltaX = -50 (moves left to posX = 50, width 304 + 50 = 354, rounded up to the 16px grid = 368)
         double origX = frame.getPosX();
         double origW = frame.getWidth();
         double deltaX = -50;
@@ -219,9 +220,9 @@ public class CanvasGroupFrameTest {
         frame.setWidth(origW - clampedDeltaX);
 
         Assertions.assertEquals(50, frame.getPosX(), 0.001);
-        Assertions.assertEquals(350, frame.getWidth(), 0.001);
+        Assertions.assertEquals(368, frame.getWidth(), 0.001);
 
-        // 2. Expand North (Top): drag deltaY = -40 (moves up to posY = 60, height = 240)
+        // 2. Expand North (Top): drag deltaY = -40 (moves up to posY = 60, height 208 + 40 = 248, rounded up = 256)
         double origY = frame.getPosY();
         double origH = frame.getHeight();
         double deltaY = -40;
@@ -230,18 +231,18 @@ public class CanvasGroupFrameTest {
         frame.setHeight(origH - clampedDeltaY);
 
         Assertions.assertEquals(60, frame.getPosY(), 0.001);
-        Assertions.assertEquals(240, frame.getHeight(), 0.001);
+        Assertions.assertEquals(256, frame.getHeight(), 0.001);
 
         // 3. Shrink West with clamp: trying to shrink deltaX = +300 (width would be 50 < MIN_WIDTH 120)
         origX = frame.getPosX();
         origW = frame.getWidth();
         deltaX = 300;
-        clampedDeltaX = Math.min(deltaX, origW - CanvasGroupFrame.MIN_WIDTH); // 350 - 120 = 230
+        clampedDeltaX = Math.min(deltaX, origW - CanvasGroupFrame.MIN_WIDTH); // 368 - 120 = 248
         frame.setPosX(origX + clampedDeltaX);
         frame.setWidth(origW - clampedDeltaX);
 
-        Assertions.assertEquals(50 + 230, frame.getPosX(), 0.001);
-        Assertions.assertEquals(CanvasGroupFrame.MIN_WIDTH, frame.getWidth(), 0.001);
+        Assertions.assertEquals(50 + 248, frame.getPosX(), 0.001);
+        Assertions.assertEquals(128, frame.getWidth(), 0.001, "MIN_WIDTH 120 rounded up to the 16px grid");
     }
 
     @Test

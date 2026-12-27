@@ -251,8 +251,8 @@ class InteractionScenarioTest {
         harness.mouseDrag(rx + 60, ry + 40, 0, 60, 40);
         harness.mouseUp(rx + 60, ry + 40, 0);
         harness.assertIdle();
-        Assertions.assertEquals(320, nodeA.getCardWidth());
-        Assertions.assertEquals(146, nodeA.getCardHeight());
+        Assertions.assertEquals(336, nodeA.getCardWidth());
+        Assertions.assertEquals(160, nodeA.getCardHeight());
         Assertions.assertNull(harness.getContext().getResizingNode());
     }
 

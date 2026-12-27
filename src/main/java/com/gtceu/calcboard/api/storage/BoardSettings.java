@@ -518,6 +518,21 @@ public class BoardSettings {
         return next;
     }
 
+    public static final int[] GRID_SNAP_SIZES = {4, 8, 16, 32};
+
+    public int cycleGridSnapSize() {
+        int current = getGridSnapSize();
+        int next = GRID_SNAP_SIZES[0];
+        for (int size : GRID_SNAP_SIZES) {
+            if (size > current) {
+                next = size;
+                break;
+            }
+        }
+        setGridSnapSize(next);
+        return next;
+    }
+
     public double cycleHarmonizeSurplusTolerance() {
         double[] tolerances = {0.0, 0.01, 0.02, 0.05, 0.10, 0.20};
         double current = getHarmonizeSurplusTolerance();

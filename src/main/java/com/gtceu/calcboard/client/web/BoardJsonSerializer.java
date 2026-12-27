@@ -206,14 +206,12 @@ public final class BoardJsonSerializer {
     private static double resolveCardHeight(RecipeNode node, FlowGraph graph) {
         if (node.isReroute() || node.isBoundaryPin()) return 32.0;
         if (graph != null && graph.isNodeInEmbeddedPanel(node.getId())) {
-            int portRows = Math.max(node.getInputs().size(), node.getOutputs().size());
-            double portRowsH = portRows > 0 ? portRows * 16.0 + 4.0 : 16.0;
-            return Math.max(40.0, 16.0 + portRowsH + 4.0);
+            return com.gtceu.calcboard.api.model.CanvasGroupFrame.embeddedCardHeight(node);
         }
         int maxRows = Math.max(node.getInputs().size(), node.getOutputs().size());
         int contentStartY = node.isModule() ? 62 : 80;
         int autoHeight = contentStartY + Math.max(1, maxRows) * 18 + 8;
-        return Math.max(autoHeight, (double) node.getCardHeight());
+        return RecipeNode.snapCardSizeToGrid(Math.max(autoHeight, node.getCardHeight()));
     }
 
     private static double resolveCardWidth(RecipeNode node, FlowGraph graph) {

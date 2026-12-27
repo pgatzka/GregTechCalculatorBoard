@@ -227,9 +227,9 @@ class BoardJsonSerializerTest {
         var nodes = root.getAsJsonArray("nodes");
 
         JsonObject machineObj = nodes.get(0).getAsJsonObject();
-        assertEquals(245.0, machineObj.get("width").getAsDouble(), 0.001);
-        // contentStartY(80) + 1 * 18 + 8 = 106.0
-        assertEquals(106.0, machineObj.get("height").getAsDouble(), 0.001);
+        assertEquals(256.0, machineObj.get("width").getAsDouble(), 0.001);
+        // contentStartY(80) + 1 * 18 + 8 = 106, rounded up to the 16px grid = 112.0
+        assertEquals(112.0, machineObj.get("height").getAsDouble(), 0.001);
 
         JsonObject pinObj = nodes.get(1).getAsJsonObject();
         assertEquals(32.0, pinObj.get("width").getAsDouble(), 0.001);

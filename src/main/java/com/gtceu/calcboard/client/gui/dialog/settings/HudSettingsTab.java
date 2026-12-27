@@ -12,6 +12,8 @@ import net.minecraft.network.chat.Component;
  */
 public class HudSettingsTab extends AbstractSettingsTab {
 
+    private static final int GRID_SIZE_BTN_W = 60;
+
     public HudSettingsTab(BoardSettingsDialog dialog, BoardScreen parent) {
         super(dialog, parent);
     }
@@ -56,6 +58,7 @@ public class HudSettingsTab extends AbstractSettingsTab {
         drawCheckbox(graphics, font, x, rowY, w, rowH, mouseX, mouseY,
                 Component.translatable("gui.gtcalcboard.settings.grid_snap").getString(),
                 bm.isGridSnapEnabled());
+        drawButton(graphics, font, bm.getGridSnapSize() + "px ▼", x + w - GRID_SIZE_BTN_W - 4, rowY + 1, GRID_SIZE_BTN_W, 20, mouseX, mouseY, 0xFF58D3FF, 0xFF222834, 0xFF35445E);
         rowY += rowH + 2;
 
         drawCheckbox(graphics, font, x, rowY, w, rowH, mouseX, mouseY,
@@ -114,6 +117,12 @@ public class HudSettingsTab extends AbstractSettingsTab {
         }
         rowY += rowH + 2;
 
+        int gridBtnX = x + w - GRID_SIZE_BTN_W - 4;
+        if (mouseX >= gridBtnX && mouseX <= gridBtnX + GRID_SIZE_BTN_W && mouseY >= rowY + 1 && mouseY <= rowY + 21) {
+            bm.cycleGridSnapSize();
+            onSettingsChanged();
+            return true;
+        }
         if (isInsideRow(mouseX, mouseY, x, rowY, w, rowH)) {
             bm.setGridSnapEnabled(!bm.isGridSnapEnabled());
             onSettingsChanged();

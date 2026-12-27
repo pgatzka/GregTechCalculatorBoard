@@ -336,7 +336,8 @@ public class ToolbarWidget {
         }, true));
 
         String snapStatus = BoardManager.getInstance().isGridSnapEnabled() ? "ON" : "OFF";
-        String snapLabel = "▦ " + Component.translatable("gui.gtcalcboard.toolbar.grid_snap").getString() + ": " + snapStatus;
+        String snapLabel = "▦ " + Component.translatable("gui.gtcalcboard.toolbar.grid_snap").getString()
+                + " (" + BoardManager.getInstance().getGridSnapSize() + "px): " + snapStatus;
         currentDropdownItems.add(new DropdownItem(snapLabel, null, () -> {
             BoardManager.getInstance().setGridSnapEnabled(!BoardManager.getInstance().isGridSnapEnabled());
             BoardManager.getInstance().saveForCurrentContext();

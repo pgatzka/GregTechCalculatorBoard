@@ -152,7 +152,7 @@ public final class NodeControlsTooltipRenderer {
 
         List<Component> tooltipLines = new ArrayList<>();
         tooltipLines.add(Component.literal("§6▦ " + Component.translatable("gui.gtcalcboard.count").getString()));
-        tooltipLines.add(Component.literal(String.format(Locale.ROOT, "§7Exact Count: §f%,.4f", widget.getNode().getMachineCount())));
+        tooltipLines.add(Component.literal(String.format(Locale.ROOT, "§7Exact Count: §f%,.6f", widget.getNode().getMachineCount())));
         BoardTooltipRenderer.renderComponentTooltip(graphics, font, tooltipLines, mouseX, mouseY, screen.width, screen.height);
         return true;
     }

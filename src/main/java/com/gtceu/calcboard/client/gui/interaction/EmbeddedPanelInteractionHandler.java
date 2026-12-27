@@ -52,8 +52,9 @@ public final class EmbeddedPanelInteractionHandler {
             return true;
         }
 
-        int addBtnY = fy + fh - 28;
-        if (canvasMouseY >= addBtnY && canvasMouseY <= addBtnY + 22 && canvasMouseX >= fx + 6 && canvasMouseX <= fx + fw - 6) {
+        int margin = (int) CanvasGroupFrame.EMBEDDED_MARGIN;
+        int addBtnY = fy + fh - 22 - margin;
+        if (canvasMouseY >= addBtnY && canvasMouseY <= addBtnY + 22 && canvasMouseX >= fx + margin && canvasMouseX <= fx + fw - margin) {
             openInlineRecipeSearch(screen, frame);
             return true;
         }

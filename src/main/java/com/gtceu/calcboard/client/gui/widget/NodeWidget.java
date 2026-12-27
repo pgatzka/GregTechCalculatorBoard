@@ -67,6 +67,7 @@ public class NodeWidget {
     private double lastPosY = Double.NaN;
     private int lastCardWidth = -1;
     private int lastCardHeight = -1;
+    private int lastGridSize = -1;
     private boolean lastFlipped = false;
     private int lastInCount = -1;
     private int lastOutCount = -1;
@@ -92,6 +93,7 @@ public class NodeWidget {
                 || node.getPosY() != lastPosY
                 || node.getCardWidth() != lastCardWidth
                 || node.getCardHeight() != lastCardHeight
+                || com.gtceu.calcboard.api.storage.BoardManager.getInstance().getGridSnapSize() != lastGridSize
                 || node.isFlipped() != lastFlipped
                 || node.getInputs().size() != lastInCount
                 || node.getOutputs().size() != lastOutCount
@@ -126,6 +128,7 @@ public class NodeWidget {
             this.lastPosY = node.getPosY();
             this.lastCardWidth = node.getCardWidth();
             this.lastCardHeight = node.getCardHeight();
+            this.lastGridSize = com.gtceu.calcboard.api.storage.BoardManager.getInstance().getGridSnapSize();
             this.lastFlipped = node.isFlipped();
             this.lastInCount = node.getInputs().size();
             this.lastOutCount = node.getOutputs().size();

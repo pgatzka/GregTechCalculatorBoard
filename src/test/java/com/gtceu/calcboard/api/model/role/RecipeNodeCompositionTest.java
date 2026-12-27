@@ -350,7 +350,8 @@ public class RecipeNodeCompositionTest {
         Assertions.assertEquals(32, node.getCardHeight());
 
         node.setRole(new MachineNodeRole());
-        Assertions.assertEquals(245, node.getCardWidth());
+        Assertions.assertEquals(245, node.getStoredCardWidth());
+        Assertions.assertEquals(256, node.getCardWidth(), "default width rounds up to the 16px grid");
         Assertions.assertEquals(0, node.getCardHeight());
 
         node.setRole(new JunctionNodeRole());

@@ -25,7 +25,14 @@ public final class AutoRatioEngine {
     public static final double MAX_SINGLE_SCALE_RATIO = 100.0;
     public static final double MAX_AUTO_RATIO_MACHINE_COUNT = 100_000.0;
 
+    /** Smallest step, and smallest value, of a fractional machine count. */
+    public static final double COUNT_PRECISION = 0.000001;
+
     private AutoRatioEngine() {}
+
+    public static double roundFractionalCount(double rawCount) {
+        return Math.max(COUNT_PRECISION, Math.round(rawCount * 1_000_000.0) / 1_000_000.0);
+    }
 
     public static double quantizeMachineCount(
             FlowGraph graph,
@@ -35,10 +42,10 @@ public final class AutoRatioEngine {
             boolean integerCounts
     ) {
         if (graph != null && graph.isNodeInSharedMachineFrame(node)) {
-            return Math.max(0.0001, Math.round(rawCount * 10000.0) / 10000.0);
+            return roundFractionalCount(rawCount);
         }
         if (!integerCounts) {
-            return Math.max(0.0001, Math.round(rawCount * 10000.0) / 10000.0);
+            return roundFractionalCount(rawCount);
         }
         return switch (mode) {
             case FLOOR -> Math.max(1.0, Math.floor(rawCount + 1e-6));
@@ -63,14 +70,14 @@ public final class AutoRatioEngine {
         }
 
         double currentAnchorCount = anchor.getMachineCount();
-        boolean isAnchorAlreadyFractional = Math.abs(currentAnchorCount - Math.round(currentAnchorCount)) > 1e-4;
+        boolean isAnchorAlreadyFractional = Math.abs(currentAnchorCount - Math.round(currentAnchorCount)) > COUNT_PRECISION;
         boolean preserveFractional = isAnchorAlreadyFractional && com.gtceu.calcboard.api.storage.BoardManager.getInstance().isPreserveFractionalAnchor();
 
         double targetAnchorCount;
         if (anchor.isReroute()) {
             targetAnchorCount = 1.0;
         } else if (!integerCounts || preserveFractional) {
-            targetAnchorCount = Math.max(0.0001, Math.round(currentAnchorCount * 10000.0) / 10000.0);
+            targetAnchorCount = roundFractionalCount(currentAnchorCount);
         } else {
             targetAnchorCount = quantizeMachineCount(graph, anchor, currentAnchorCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, true);
         }
@@ -298,7 +305,7 @@ public final class AutoRatioEngine {
         double prevCount = countsMap.getOrDefault(producer.getId(), 0.0);
         int visits = upVisitCounts.getOrDefault(producer.getId(), 0);
 
-        if (neededCount > prevCount + 0.0001 && visits < 3) {
+        if (neededCount > prevCount + COUNT_PRECISION && visits < 3) {
             applyCountAndEnqueueWithSiblings(graph, producer, neededCount, visits + 1, countsMap, upVisitCounts, upQueue);
         }
     }
@@ -398,7 +405,7 @@ public final class AutoRatioEngine {
         }
 
         double requiredConsumerCount = calculateRequiredDownstreamConsumerCount(graph, consumer, anchor, countsMap);
-        if (requiredConsumerCount <= 0.0001) return;
+        if (requiredConsumerCount <= COUNT_PRECISION) return;
 
         double finalConsumerCount = quantizeMachineCount(graph, consumer, requiredConsumerCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, integerCounts);
         int v = downVisitCounts.getOrDefault(consumer.getId(), 0);
@@ -490,7 +497,7 @@ public final class AutoRatioEngine {
             double scaledCount = n.getMachineCount() * targetEff;
             double newCount = integerCounts
                     ? quantizeMachineCount(graph, n, scaledCount, FlowBalanceMatrixSolver.CountRoundingMode.CEIL, true)
-                    : Math.max(0.0001, Math.round(scaledCount * 10000.0) / 10000.0);
+                    : roundFractionalCount(scaledCount);
             n.setMachineCount(newCount);
         }
     }
