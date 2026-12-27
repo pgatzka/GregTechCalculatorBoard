@@ -630,6 +630,10 @@ public final class FlowGraphModuleHandler {
         List<RecipeNode> outputPins = new ArrayList<>();
         for (RecipeNode n : subGraph.getNodes()) {
             if (n != null && n.isBoundaryPin()) {
+                // A pin added by hand has no resource until it is wired, so it is no port of the module yet.
+                if (n instanceof BoundaryPinNode pinNode && !pinNode.isBound() && pinNode.getBoundIngredient() == null) {
+                    continue;
+                }
                 if (n.asBoundaryPin().getDirection() == BoundaryPinNode.PinDirection.INPUT) {
                     inputPins.add(n);
                 } else {

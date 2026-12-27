@@ -58,6 +58,19 @@ public final class AutoRatioEngine {
         if (graph == null || anchor == null || graph.getNodes().isEmpty()) {
             return new AutoRatioResult(0, Collections.emptySet(), false);
         }
+        if (PassThroughPinSolver.isPassThrough(anchor)) {
+            return new AutoRatioResult(0, Collections.emptySet(), false);
+        }
+        // Pass-through pins follow the flow, so the ratio is solved as if their wires were not there.
+        List<FlowGraph.ConnectionEdge> detachedEdges = PassThroughPinSolver.detachEdges(graph);
+        try {
+            return solveFromAnchor(graph, anchor, integerCounts);
+        } finally {
+            PassThroughPinSolver.restoreEdges(graph, detachedEdges);
+        }
+    }
+
+    private static AutoRatioResult solveFromAnchor(FlowGraph graph, RecipeNode anchor, boolean integerCounts) {
         postPreSolveEvent(graph);
         graph.cleanupInvalidConnections();
         ProcessStabilityAnalyzer.clearDivergenceWarnings(graph);

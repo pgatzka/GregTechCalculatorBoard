@@ -67,7 +67,12 @@ public final class BoundaryPinTooltipRenderer {
 
     private static void appendIngredientDetails(List<Component> lines, BoundaryPinNode pin, IngredientStack bound, boolean isInput, FlowGraph graph) {
         if (bound == null) {
+            lines.add(Component.literal("§8" + Component.translatable("gui.gtcalcboard.boundary_pin.unbound_hint").getString()));
             return;
+        }
+        if (pin.isPassThrough()) {
+            String modeKey = isInput ? "gui.gtcalcboard.boundary_pin.produce_all" : "gui.gtcalcboard.boundary_pin.consume_all";
+            lines.add(Component.literal("§a∞ " + Component.translatable(modeKey).getString() + " §7- " + Component.translatable("gui.gtcalcboard.boundary_pin.pass_through_on").getString()));
         }
         String icon = bound.isFluid() ? "§9◆ " : "§e■ ";
         lines.add(Component.literal(icon + "§f" + bound.getDisplayName()));

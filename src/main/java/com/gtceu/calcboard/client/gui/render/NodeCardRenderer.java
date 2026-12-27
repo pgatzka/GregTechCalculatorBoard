@@ -1017,7 +1017,7 @@ public class NodeCardRenderer {
         boolean isFlipped = pin.isFlipped();
 
         renderBoundaryPinFrame(graphics, x, y, isSelected, isHovered, isInput);
-        renderBoundaryPinDirectionBadge(graphics, font, x, y, isInput);
+        renderBoundaryPinDirectionBadge(graphics, font, x, y, isInput, pin.asBoundaryPin().isPassThrough());
         renderBoundaryPinCenterIcon(graphics, font, pin, x, y, isInput);
         renderBoundaryPinRateBadge(graphics, font, widget, pin, x, y, isInput);
         renderBoundaryPinPortDot(graphics, widget, x, y, isInput, isFlipped, mouseX, mouseY);
@@ -1042,8 +1042,8 @@ public class NodeCardRenderer {
         }
     }
 
-    private static void renderBoundaryPinDirectionBadge(GuiGraphics graphics, Font font, int x, int y, boolean isInput) {
-        String dirText = isInput ? "IN" : "OUT";
+    private static void renderBoundaryPinDirectionBadge(GuiGraphics graphics, Font font, int x, int y, boolean isInput, boolean passThrough) {
+        String dirText = (isInput ? "IN" : "OUT") + (passThrough ? " ∞" : "");
         int dirTextW = font.width(dirText);
         int dirBadgeW = dirTextW + 6;
         int dirBadgeX = x + 16 - dirBadgeW / 2;

@@ -4,7 +4,11 @@ import com.gtceu.calcboard.api.history.BoardCommand;
 import com.gtceu.calcboard.api.history.command.BatchChangeTierCommand;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.CanvasStickyNote;
+import com.gtceu.calcboard.api.model.BoundaryPinNode;
 import com.gtceu.calcboard.api.model.FlowGraph;
+import com.gtceu.calcboard.api.model.IngredientStack;
+import com.gtceu.calcboard.api.model.ModuleInputPin;
+import com.gtceu.calcboard.api.model.ModuleOutputPin;
 import com.gtceu.calcboard.api.model.RecipeNode;
 import com.gtceu.calcboard.api.storage.BoardManager;
 import com.gtceu.calcboard.api.storage.BoardPage;
@@ -506,6 +510,72 @@ public class BoardActionHandler {
         screen.rebuildWidgets();
         screen.markSummaryDirty();
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F));
+    }
+
+    /**
+     * Adds an unbound module pin. It takes its resource from the first port it is wired to, and starts
+     * out following the flow, since a new pin has no rate of its own yet.
+     */
+    public void addBoundaryPinAt(double canvasX, double canvasY, boolean isInput) {
+        if (!screen.ensureEditPermission() || !screen.isModuleSubPage()) return;
+        BoundaryPinNode pin = createBoundaryPin(canvasX, canvasY, isInput);
+        screen.getGraph().addNode(pin);
+        screen.recordCommand(new BoardCommand.AddNodesCommand(List.of(pin), Collections.emptyList(), "Add Module Pin"));
+        screen.rebuildWidgets();
+        screen.markSummaryDirty();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F));
+    }
+
+    /**
+     * Adds a module pin for a wire dropped on empty canvas: an input pin feeding an input port, or an
+     * output pin taking from an output port, already bound to the port's resource and wired to it.
+     */
+    public void addBoundaryPinForWire(double canvasX, double canvasY, RecipeNode wireNode, int wirePortIdx, boolean wireIsInput) {
+        if (!screen.ensureEditPermission() || !screen.isModuleSubPage() || wireNode == null) return;
+        FlowGraph graph = screen.getGraph();
+        List<IngredientStack> ports = wireIsInput ? wireNode.getInputs() : wireNode.getOutputs();
+        int stackIdx = wireNode.isReroute() ? 0 : wirePortIdx;
+        IngredientStack stack = stackIdx >= 0 && stackIdx < ports.size() ? ports.get(stackIdx) : null;
+        if (stack == null || wireNode.isBoundaryPin()) {
+            addBoundaryPinAt(canvasX, canvasY, wireIsInput);
+            return;
+        }
+
+        BoundaryPinNode pin = createBoundaryPin(canvasX, canvasY, wireIsInput);
+        double rate = wireIsInput ? wireNode.getInputSlotRate(stackIdx, false) : wireNode.getOutputSlotRate(stackIdx, false);
+        pin.bindIngredient(stack, rate);
+        graph.addNode(pin);
+
+        FlowGraph.ConnectionEdge edge = wireIsInput
+                ? new FlowGraph.ConnectionEdge(pin.getId(), 0, wireNode.getId(), wirePortIdx)
+                : new FlowGraph.ConnectionEdge(wireNode.getId(), wirePortIdx, pin.getId(), 0);
+        graph.addConnection(edge);
+
+        screen.recordCommand(new BoardCommand.AddNodesCommand(List.of(pin), List.of(edge), "Add Module Pin"));
+        screen.rebuildWidgets();
+        screen.markSummaryDirty();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F));
+    }
+
+    private static BoundaryPinNode createBoundaryPin(double canvasX, double canvasY, boolean isInput) {
+        BoundaryPinNode pin = isInput ? new ModuleInputPin(null, null, null) : new ModuleOutputPin(null, null, null);
+        pin.setPassThrough(true);
+        pin.setPos(canvasX - 16, canvasY - 16);
+        return pin;
+    }
+
+    /** Switches a module pin between following the flow and keeping the rate it has right now. */
+    public void togglePinPassThrough(RecipeNode pin) {
+        if (pin == null || !pin.isBoundaryPin() || !screen.ensureEditPermission()) return;
+        boolean oldValue = pin.asBoundaryPin().isPassThrough();
+        pin.asBoundaryPin().setPassThrough(!oldValue);
+        screen.recordCommand(BoardCommand.ModifyPropertyCommand.pinPassThrough(pin.getId(), oldValue, !oldValue));
+        NodeWidget widget = screen.findWidgetForNode(pin);
+        if (widget != null) {
+            widget.invalidateCache();
+        }
+        screen.markSummaryDirty();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     public void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName, CanvasGroupFrame primaryFrame) {

@@ -89,6 +89,7 @@ public final class FixedPointEfficiencySolver {
         Map<String, Double> effMap = new HashMap<>();
         if (graph == null) return effMap;
         graph.cleanupInvalidConnections();
+        PassThroughPinSolver.prepareForEfficiencySolve(graph);
 
         for (RecipeNode node : graph.getNodes()) {
             effMap.put(node.getId(), 1.0);
@@ -125,6 +126,7 @@ public final class FixedPointEfficiencySolver {
             }
         }
 
+        PassThroughPinSolver.finishEfficiencySolve(graph, effMap, context);
         graph.invalidatePortStatsCache();
 
         return effMap;

@@ -117,6 +117,9 @@ public class BoardHudRenderer {
             FlowGraph graph
     ) {
         renderQuickAddBaseCapsule(graphics, font, qx, qy, canvasMouseX, canvasMouseY);
+        if (markerHandler != null && markerHandler.offersModulePin()) {
+            renderQuickAddModulePinButton(graphics, font, qx, qy, markerHandler.isModulePinButtonHovered(canvasMouseX, canvasMouseY), markerHandler.isQuickAddWireInput());
+        }
         renderQuickAddFlyout(graphics, font, qx, qy, canvasMouseX, canvasMouseY, markerHandler, graph);
     }
 
@@ -133,6 +136,17 @@ public class BoardHudRenderer {
         renderButton(graphics, font, (int)(qx - 21), (int)(qy - 10), junctionHovered, "↔", 0xEE0284C7, 0xBB0369A1, 0xFF7DD3FC, 0xCC0284C7);
         renderButton(graphics, font, (int)(qx + 2), (int)(qy - 10), frameHovered, "▦", 0xEE8B5CF6, 0xBB6D28D9, 0xFFC4B5FD, 0xCC7C3AED);
         renderButton(graphics, font, (int)(qx + 25), (int)(qy - 10), noteHovered, "▪", 0xEEF59E0B, 0xBBB45309, 0xFFFDE68A, 0xCCD97706);
+    }
+
+    /** Extends the capsule by one button that turns the dropped wire into a module pin. */
+    private static void renderQuickAddModulePinButton(GuiGraphics graphics, Font font, double qx, double qy, boolean hovered, boolean forInputPort) {
+        graphics.fill((int)(qx + 48), (int)(qy - 13), (int)(qx + 71), (int)(qy + 13), 0xDD0F172A);
+        graphics.renderOutline((int)(qx + 47), (int)(qy - 13), 24, 26, 0x88334155);
+        if (forInputPort) {
+            renderButton(graphics, font, (int)(qx + 48), (int)(qy - 10), hovered, "»", 0xEE0D9488, 0xBB0F766E, 0xFF5EEAD4, 0xCC0D9488);
+        } else {
+            renderButton(graphics, font, (int)(qx + 48), (int)(qy - 10), hovered, "«", 0xEED97706, 0xBBB45309, 0xFFFCD34D, 0xCCD97706);
+        }
     }
 
     private static void renderButton(GuiGraphics graphics, Font font, int bx, int by, boolean hover, String icon, int hoverBg, int baseBg, int hoverBorder, int baseBorder) {

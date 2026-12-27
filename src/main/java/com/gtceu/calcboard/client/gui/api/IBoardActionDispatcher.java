@@ -61,6 +61,10 @@ public interface IBoardActionDispatcher {
 
     void addRerouteNodeAt(double canvasX, double canvasY);
 
+    void addBoundaryPinAt(double canvasX, double canvasY, boolean isInput);
+
+    void togglePinPassThrough(RecipeNode pin);
+
     void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName);
 
     void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName, CanvasGroupFrame primaryFrame);

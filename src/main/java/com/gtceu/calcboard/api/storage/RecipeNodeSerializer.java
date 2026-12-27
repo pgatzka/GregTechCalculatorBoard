@@ -287,6 +287,7 @@ public final class RecipeNodeSerializer {
             pinNode = new ModuleInputPin(id, pLabel, bound);
         }
         pinNode.setTargetPortIndex(tag.getInt("targetPortIndex"));
+        pinNode.setPassThrough(tag.getBoolean("passThrough"));
         return pinNode;
     }
 

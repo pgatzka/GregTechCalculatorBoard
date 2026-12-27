@@ -694,6 +694,18 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     public void createFrameAt(double canvasX, double canvasY) { actionHandler.createFrameAt(canvasX, canvasY); }
     public void createNoteAt(double canvasX, double canvasY) { actionHandler.createNoteAt(canvasX, canvasY); }
     public void addRerouteNodeAt(double canvasX, double canvasY) { actionHandler.addRerouteNodeAt(canvasX, canvasY); }
+    public void addBoundaryPinAt(double canvasX, double canvasY, boolean isInput) { actionHandler.addBoundaryPinAt(canvasX, canvasY, isInput); }
+    public void addBoundaryPinForWire(double canvasX, double canvasY, RecipeNode wireNode, int wirePortIdx, boolean wireIsInput) { actionHandler.addBoundaryPinForWire(canvasX, canvasY, wireNode, wirePortIdx, wireIsInput); }
+    public void togglePinPassThrough(RecipeNode pin) { actionHandler.togglePinPassThrough(pin); }
+
+    /** Whether the page on screen is the inside of a module, the only place boundary pins belong. */
+    public boolean isModuleSubPage() {
+        ClientWorkspaceState teamState = ClientWorkspaceState.getInstance();
+        BoardPage activePage = teamState.isTeamMode()
+                ? teamState.getTeamPageAsBoardPage(teamState.getActiveTeamPageId())
+                : BoardManager.getInstance().getActivePage();
+        return activePage != null && activePage.isModuleSubPage();
+    }
     public void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName) { actionHandler.groupNodesIntoModule(targetNodeIds, moduleName, null); }
     public void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName, CanvasGroupFrame primaryFrame) { actionHandler.groupNodesIntoModule(targetNodeIds, moduleName, primaryFrame); }
     public void collapseFrameIntoModule(CanvasGroupFrame frame) { actionHandler.collapseFrameIntoModule(frame); }

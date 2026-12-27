@@ -110,6 +110,65 @@ New tests cover the left-to-right order on all four grid sizes, loops,
 unwired cards, that a second run changes nothing, undo and redo, frames
 as blocks, and saving the setting.
 
+### Module pins added by hand
+
+On the page inside a module, input and output pins can now be added by
+hand. Before, a module only got the pins that grouping created for the
+wires crossing its border.
+
+- The right-click menu of the empty canvas has "Add Module Input Pin"
+  and "Add Module Output Pin". The pin starts without a resource and
+  takes the resource, and the rate, of the first port it is wired to.
+- A wire dropped on empty canvas shows a fifth button in the quick-add
+  marker. It adds a pin that is already bound to the port's resource
+  and wired to it: an input pin for an input port, an output pin for an
+  output port.
+
+Both entries only appear on a module page. A pin with the default name
+is renamed after its resource when it is bound. A pin without a
+resource is no port of the module card yet. Adding a pin is one undo
+step.
+
+`BoundaryPinNode.bindIngredient`, `isBound`, `getPortStack` and
+`setFlowRate` are new, as are `BoardScreen.isModuleSubPage`,
+`addBoundaryPinAt` and `addBoundaryPinForWire`.
+
+Not changed: the order of the ports on the module card still follows
+the vertical position of the pins, so a pin added above others shifts
+the wires on the parent page. Undoing a wire does not unbind the pin.
+
+### Produce all and consume all for module pins
+
+A module pin can be switched to follow the flow instead of setting it.
+An input pin then produces whatever the machines ask for, and an output
+pin consumes whatever its producers have left once every other consumer
+is served. Such a pin never starves or throttles a machine, and auto
+ratio runs as if the pin and its wires were not there.
+
+The switch is in the right-click menu of the pin and in its inspector.
+The pin card shows "IN ∞" or "OUT ∞", and the tooltip names the mode.
+Switching it off keeps the rate the pin has at that moment. The switch
+is an undo step and is saved as `passThrough` with the pin.
+
+Pins added by hand start with the switch on, because they have no rate
+of their own. Pins created by grouping keep a fixed rate, as before.
+
+`PassThroughPinSolver` is new. `AutoRatioEngine.autoRatioFromAnchor`
+takes the wires of these pins out of the graph for the solve and puts
+them back in the same order; auto ratio started from such a pin does
+nothing. `FixedPointEfficiencySolver.computeNodeEfficiencies` sizes
+the pins before and after each solve. Several output pins on one port
+share what is left equally, and a pin behind a junction is handled.
+
+Not changed: the module card on the parent page shows the real flow as
+before, and auto ratio on the parent page still counts every port.
+
+New tests cover both pin directions, a pin behind a junction, two pins
+on one port, auto ratio with and from such a pin, binding, unbound
+pins on the module card, and saving, copying and undo. The inspector
+height expected in `NodeInspectorPanelSubComponentTest` went from 240
+to 280. The new texts were added to all four language files.
+
 ## Changes and fixes
 
 ### One shared count precision in the auto ratio solver

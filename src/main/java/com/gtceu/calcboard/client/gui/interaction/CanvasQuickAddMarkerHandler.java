@@ -30,6 +30,7 @@ public class CanvasQuickAddMarkerHandler {
     private boolean quickAddWireIsInput = false;
     private IngredientStack quickAddWireStack = null;
     private boolean quickAddWireShiftAutoRatio = false;
+    private boolean offersModulePin = false;
 
     public CanvasQuickAddMarkerHandler() {}
 
@@ -46,7 +47,7 @@ public class CanvasQuickAddMarkerHandler {
     public void checkMarkerCursorDistance(double canvasMouseX, double canvasMouseY) {
         if (!hasQuickAddMarker) return;
         double minX = quickAddMarkerCanvasX - 48;
-        double maxX = quickAddMarkerCanvasX + 48;
+        double maxX = quickAddMarkerCanvasX + (offersModulePin ? 71 : 48);
         double minY = quickAddMarkerCanvasY - 14;
         double maxY = quickAddMarkerCanvasY + 14;
 
@@ -103,6 +104,22 @@ public class CanvasQuickAddMarkerHandler {
         this.quickAddWireIsInput = false;
         this.quickAddWireStack = null;
         this.quickAddWireShiftAutoRatio = false;
+        this.offersModulePin = false;
+    }
+
+    /** Whether the marker shows a fifth button that turns the dropped wire into a module pin. */
+    public boolean offersModulePin() {
+        return offersModulePin;
+    }
+
+    public void setOffersModulePin(boolean offersModulePin) {
+        this.offersModulePin = offersModulePin;
+    }
+
+    public boolean isModulePinButtonHovered(double canvasX, double canvasY) {
+        return offersModulePin
+                && canvasX >= quickAddMarkerCanvasX + 48 && canvasX <= quickAddMarkerCanvasX + 68
+                && canvasY >= quickAddMarkerCanvasY - 10 && canvasY <= quickAddMarkerCanvasY + 10;
     }
 
     public void triggerContextualMarker(double canvasX, double canvasY, RecipeNode srcNode, int portIdx, boolean isInput, IngredientStack stack, boolean shiftAutoRatio) {
@@ -115,6 +132,7 @@ public class CanvasQuickAddMarkerHandler {
         this.quickAddWireIsInput = isInput;
         this.quickAddWireStack = stack;
         this.quickAddWireShiftAutoRatio = shiftAutoRatio;
+        this.offersModulePin = false;
     }
 
     public boolean handleEmptyCanvasClick(double canvasX, double canvasY, BoardScreen screen) {

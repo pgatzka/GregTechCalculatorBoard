@@ -54,6 +54,14 @@ public final class QuickAddMarkerTooltipRenderer {
         } else if (frameHovered) {
             BoardTooltipRenderer.renderTooltip(graphics, font, Component.literal("§d▦ ").append(Component.translatable("gui.gtcalcboard.tooltip.quick_frame")), mouseX, mouseY, screen.width, screen.height);
             return true;
+        } else if (markerHandler.isModulePinButtonHovered(canvasMouseX, canvasMouseY)) {
+            IngredientStack pinStack = markerHandler.getQuickAddWireStack();
+            String pinStackName = pinStack != null ? pinStack.getDisplayName() : "?";
+            Component pinText = markerHandler.isQuickAddWireInput()
+                    ? Component.literal("§b» ").append(Component.translatable("gui.gtcalcboard.tooltip.quick_input_pin", pinStackName))
+                    : Component.literal("§6« ").append(Component.translatable("gui.gtcalcboard.tooltip.quick_output_pin", pinStackName));
+            BoardTooltipRenderer.renderTooltip(graphics, font, pinText, mouseX, mouseY, screen.width, screen.height);
+            return true;
         } else if (noteHovered) {
             BoardTooltipRenderer.renderTooltip(graphics, font, Component.literal("§e▪ ").append(Component.translatable("gui.gtcalcboard.tooltip.quick_note")), mouseX, mouseY, screen.width, screen.height);
             return true;

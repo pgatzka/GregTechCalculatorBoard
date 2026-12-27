@@ -486,6 +486,14 @@ public final class CanvasIdleState implements CanvasInteractionState {
             ctx.getQuickAddMarkerHandler().clearQuickAddMarker();
             return true;
         }
+        var markerHandler = ctx.getQuickAddMarkerHandler();
+        if (markerHandler.isModulePinButtonHovered(canvasX, canvasY)) {
+            if (ctx.getScreen() != null) {
+                ctx.getScreen().addBoundaryPinForWire(markerX, markerY, markerHandler.getQuickAddWireSourceNode(), markerHandler.getQuickAddWirePortIdx(), markerHandler.isQuickAddWireInput());
+            }
+            markerHandler.clearQuickAddMarker();
+            return true;
+        }
         return false;
     }
 

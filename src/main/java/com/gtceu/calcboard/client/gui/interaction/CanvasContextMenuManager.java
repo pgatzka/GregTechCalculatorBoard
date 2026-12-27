@@ -76,6 +76,10 @@ public class CanvasContextMenuManager {
         this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.add_junction", "J", "J", () -> {
             if (screen != null) screen.addRerouteNodeAt(canvasX, canvasY);
         }));
+        if (screen != null && screen.isModuleSubPage()) {
+            this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.add_input_pin", "»", null, () -> screen.addBoundaryPinAt(canvasX, canvasY, true)));
+            this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.add_output_pin", "«", null, () -> screen.addBoundaryPinAt(canvasX, canvasY, false)));
+        }
         this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.add_sticky_note", "📝", "N", () -> {
             if (screen != null) screen.createNoteAt(canvasX, canvasY);
         }));
@@ -259,6 +263,13 @@ public class CanvasContextMenuManager {
         this.items.clear();
         this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.rename_pin", "✎", null, () -> {
             widget.getNameEditor().startEditing();
+        }));
+        boolean pinIsInput = widget.getNode().asBoundaryPin().getDirection() == com.gtceu.calcboard.api.model.BoundaryPinNode.PinDirection.INPUT;
+        String passThroughKey = widget.getNode().asBoundaryPin().isPassThrough()
+                ? "gui.gtcalcboard.menu.pin_fixed_rate"
+                : (pinIsInput ? "gui.gtcalcboard.menu.pin_produce_all" : "gui.gtcalcboard.menu.pin_consume_all");
+        this.items.add(ContextMenuItem.item(passThroughKey, "∞", null, () -> {
+            if (screen != null) screen.togglePinPassThrough(widget.getNode());
         }));
         this.items.add(ContextMenuItem.item("gui.gtcalcboard.menu.inspect_node", "⚙", null, () -> {
             if (screen != null) {

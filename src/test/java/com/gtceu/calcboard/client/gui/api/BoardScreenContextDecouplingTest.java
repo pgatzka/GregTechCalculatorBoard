@@ -167,6 +167,8 @@ public class BoardScreenContextDecouplingTest {
         @Override public void createFrameAt(double canvasX, double canvasY) {}
         @Override public void createNoteAt(double canvasX, double canvasY) {}
         @Override public void addRerouteNodeAt(double canvasX, double canvasY) {}
+        @Override public void addBoundaryPinAt(double canvasX, double canvasY, boolean isInput) {}
+        @Override public void togglePinPassThrough(RecipeNode pin) {}
         @Override public void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName) {}
         @Override public void groupNodesIntoModule(Set<String> targetNodeIds, String moduleName, CanvasGroupFrame primaryFrame) {}
         @Override public void collapseFrameIntoModule(CanvasGroupFrame frame) {}

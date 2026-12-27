@@ -41,7 +41,7 @@ public class NodeInspectorPanelSubComponentTest {
         NodeInspectorPanel panel = new NodeInspectorPanel(null);
 
         Assertions.assertEquals(240, panel.getJunctionInspector().getContentHeight());
-        Assertions.assertEquals(240, panel.getBoundaryPinInspector().getContentHeight());
+        Assertions.assertEquals(280, panel.getBoundaryPinInspector().getContentHeight());
         Assertions.assertEquals(210, panel.getPageSettingsInspector().getContentHeight());
         Assertions.assertEquals(0, panel.getMachineInspector().getContentHeight());
 
@@ -174,6 +174,6 @@ public class NodeInspectorPanelSubComponentTest {
         ModuleInputPin pinNode = new ModuleInputPin("pin_1", "Input Pin", null);
         NodeWidget pinWidget = new NodeWidget(pinNode, null);
         panel.setTargetWidget(pinWidget);
-        Assertions.assertEquals(240, panel.getPanelHeight());
+        Assertions.assertEquals(280, panel.getPanelHeight());
     }
 }

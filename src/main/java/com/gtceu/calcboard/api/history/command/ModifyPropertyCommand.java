@@ -26,7 +26,8 @@ public class ModifyPropertyCommand<T> implements BoardCommand {
         BASE_ANCHOR,
         ROTOR_EFFICIENCY,
         ROTOR_POWER,
-        ROTOR_NAME
+        ROTOR_NAME,
+        PIN_PASS_THROUGH
     }
 
     private final String nodeId;
@@ -77,6 +78,10 @@ public class ModifyPropertyCommand<T> implements BoardCommand {
         return new ModifyPropertyCommand<>(nodeId, Property.ROTOR_NAME, oldVal, newVal);
     }
 
+    public static ModifyPropertyCommand<Boolean> pinPassThrough(String nodeId, boolean oldVal, boolean newVal) {
+        return new ModifyPropertyCommand<>(nodeId, Property.PIN_PASS_THROUGH, oldVal, newVal);
+    }
+
     @Override
     public void undo(FlowGraph graph) {
         applyValue(graph, oldValue);
@@ -116,6 +121,9 @@ public class ModifyPropertyCommand<T> implements BoardCommand {
             }
             case ROTOR_NAME -> {
                 if (val instanceof String s) node.setRotorName(s);
+            }
+            case PIN_PASS_THROUGH -> {
+                if (val instanceof Boolean b && node.isBoundaryPin()) node.asBoundaryPin().setPassThrough(b);
             }
         }
         if (node.isCompoundNode()) {

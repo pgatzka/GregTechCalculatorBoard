@@ -24,6 +24,7 @@ public class BoundaryPinNodeRole implements INodeRole {
     private String pinLabel = "";
     private int targetPortIndex = 0;
     private IngredientStack boundIngredient = null;
+    private boolean passThrough = false;
 
     public BoundaryPinNodeRole() {}
 
@@ -135,6 +136,18 @@ public class BoundaryPinNodeRole implements INodeRole {
         this.boundIngredient = boundIngredient != null ? boundIngredient.copy() : null;
     }
 
+    /**
+     * Whether the pin follows the flow instead of setting it: an input pin produces
+     * whatever is asked for, an output pin consumes whatever is left over.
+     */
+    public boolean isPassThrough() {
+        return passThrough;
+    }
+
+    public void setPassThrough(boolean passThrough) {
+        this.passThrough = passThrough;
+    }
+
     @Override
     public void serializeRoleNBT(CompoundTag tag, Set<FlowGraph> visitedGraphs, int depth) {
         if (direction != null) {
@@ -148,6 +161,9 @@ public class BoundaryPinNodeRole implements INodeRole {
         }
         if (boundIngredient != null) {
             tag.put("boundIngredient", boundIngredient.serializeNBT());
+        }
+        if (passThrough) {
+            tag.putBoolean("passThrough", true);
         }
     }
 
@@ -168,6 +184,7 @@ public class BoundaryPinNodeRole implements INodeRole {
         if (tag.contains("boundIngredient")) {
             this.boundIngredient = IngredientStack.deserializeNBT(tag.getCompound("boundIngredient"));
         }
+        this.passThrough = tag.getBoolean("passThrough");
     }
 
     @Override
@@ -193,6 +210,7 @@ public class BoundaryPinNodeRole implements INodeRole {
     @Override
     public BoundaryPinNodeRole copy(Set<FlowGraph> visitedGraphs, int depth) {
         BoundaryPinNodeRole cp = new BoundaryPinNodeRole(this.direction, this.pinLabel, this.targetPortIndex, this.boundIngredient != null ? this.boundIngredient.copy() : null);
+        cp.passThrough = this.passThrough;
         return cp;
     }
 }

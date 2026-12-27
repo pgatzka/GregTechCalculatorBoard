@@ -9,7 +9,7 @@ import java.util.UUID;
 public class ModuleOutputPin extends BoundaryPinNode {
 
     public ModuleOutputPin(String id, String name, IngredientStack ingredient) {
-        super(id != null ? id : UUID.randomUUID().toString(), name != null ? name : "Output Pin", PinDirection.OUTPUT);
+        super(id != null ? id : UUID.randomUUID().toString(), name != null ? name : DEFAULT_OUTPUT_LABEL, PinDirection.OUTPUT);
         setBoundIngredient(ingredient);
         if (ingredient != null) {
             addInput(ingredient.copy());

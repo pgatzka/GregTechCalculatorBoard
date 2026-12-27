@@ -39,7 +39,7 @@ public class BoundaryPinInspector implements INodeSubInspector {
 
     @Override
     public int getContentHeight() {
-        return 240;
+        return 280;
     }
 
     @Override
@@ -72,7 +72,24 @@ public class BoundaryPinInspector implements INodeSubInspector {
         renderBoundaryPinFlowSection(graphics, font, x, curY, contentW, pin);
         curY += 56;
 
+        renderBoundaryPinPassThroughButton(graphics, font, x, curY, contentW, pin, mouseX, mouseY);
+        curY += 40;
+
         renderBoundaryPinRenameButton(graphics, font, x, curY, contentW, mouseX, mouseY);
+    }
+
+    private void renderBoundaryPinPassThroughButton(GuiGraphics graphics, Font font, int x, int y, int w, RecipeNode pin, int mouseX, int mouseY) {
+        boolean isInput = pin.asBoundaryPin().getDirection() == BoundaryPinNode.PinDirection.INPUT;
+        boolean active = pin.asBoundaryPin().isPassThrough();
+        boolean hov = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + 32;
+        graphics.fill(x, y, x + w, y + 32, active ? (hov ? 0xFF14532D : 0xFF052E16) : (hov ? 0xFF1E293B : 0xFF0F172A));
+        graphics.renderOutline(x, y, w, 32, active ? 0xFF22C55E : (hov ? 0xFF38BDF8 : 0xFF334155));
+
+        String title = "∞ " + Component.translatable(isInput ? "gui.gtcalcboard.boundary_pin.produce_all" : "gui.gtcalcboard.boundary_pin.consume_all").getString();
+        graphics.drawString(font, font.plainSubstrByWidth(title, w - 20), x + 6, y + 6, active ? 0xFF4ADE80 : 0xFF38BDF8, false);
+        String sub = Component.translatable(active ? "gui.gtcalcboard.boundary_pin.pass_through_on" : "gui.gtcalcboard.boundary_pin.pass_through_off").getString();
+        graphics.drawString(font, font.plainSubstrByWidth(sub, w - 20), x + 6, y + 18, 0xFF94A3B8, false);
+        graphics.drawString(font, active ? "✔" : "»", x + w - 12, y + 11, active ? 0xFF4ADE80 : (hov ? 0xFF38BDF8 : 0xFF64748B), false);
     }
 
     private void renderBoundaryPinHeader(GuiGraphics graphics, Font font, int px, int py, RecipeNode pin, int mouseX, int mouseY) {
@@ -160,10 +177,13 @@ public class BoundaryPinInspector implements INodeSubInspector {
         graphics.drawString(font, flowVal, x + w - font.width(flowVal) - 6, y + 20, flowCol, false);
 
         String statLabel = Component.translatable("gui.gtcalcboard.boundary_pin.status").getString();
-        String statVal = (stats != null && stats.isConnected())
+        boolean followsFlow = pin.asBoundaryPin().isPassThrough() && stats != null && stats.isConnected();
+        String statVal = followsFlow
+                ? Component.translatable("gui.gtcalcboard.boundary_pin.status_follows_flow").getString()
+                : (stats != null && stats.isConnected())
                 ? (stats.isBalanced() ? Component.translatable("gui.gtcalcboard.boundary_pin.status_balanced").getString() : String.format(Locale.ROOT, "Flow: %.1f%%", stats.getPercent()))
                 : Component.translatable("gui.gtcalcboard.boundary_pin.status_unconnected").getString();
-        int statCol = (stats != null && stats.isConnected()) ? (stats.isBalanced() ? 0xFF10B981 : 0xFFF59E0B) : 0xFF64748B;
+        int statCol = (stats != null && stats.isConnected()) ? ((followsFlow || stats.isBalanced()) ? 0xFF10B981 : 0xFFF59E0B) : 0xFF64748B;
         graphics.drawString(font, statLabel, x + 6, y + 34, 0xFF64748B, false);
         graphics.drawString(font, statVal, x + w - font.width(statVal) - 6, y + 34, statCol, false);
     }
@@ -206,7 +226,15 @@ public class BoundaryPinInspector implements INodeSubInspector {
             return true;
         }
 
-        int renameY = flipY + 40 + 40 + 56;
+        int passThroughY = flipY + 40 + 40 + 56;
+        if (mouseX >= x && mouseX <= x + contentW && mouseY >= passThroughY && mouseY <= passThroughY + 32) {
+            if (screen != null) {
+                screen.togglePinPassThrough(pin);
+            }
+            return true;
+        }
+
+        int renameY = passThroughY + 40;
         if (mouseX >= x && mouseX <= x + contentW && mouseY >= renameY && mouseY <= renameY + 32) {
             if (targetWidget.getNameEditor() != null) {
                 targetWidget.getNameEditor().startEditing();

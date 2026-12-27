@@ -2,6 +2,7 @@ package com.gtceu.calcboard.client.gui.interaction;
 
 import com.gtceu.calcboard.api.event.FlowGraphEvent;
 import com.gtceu.calcboard.api.history.BoardCommand;
+import com.gtceu.calcboard.api.model.BoundaryPinNode;
 import com.gtceu.calcboard.api.model.CanvasGroupFrame;
 import com.gtceu.calcboard.api.model.FlowGraph;
 import com.gtceu.calcboard.api.model.IngredientStack;
@@ -65,6 +66,7 @@ public final class CanvasSingleWireHandler {
 
         if (!connected && screen.getSearchDialog() != null) {
             handleContextualWireDrag(wireStartNode, wireStartPortIdx, wireStartIsInput, canvasMouseX, canvasMouseY, quickAddMarkerHandler);
+            quickAddMarkerHandler.setOffersModulePin(quickAddMarkerHandler.hasQuickAddWireContext() && screen.isModuleSubPage() && !wireStartNode.getNode().isBoundaryPin());
         }
         screen.clearPortSelection();
     }
@@ -179,6 +181,22 @@ public final class CanvasSingleWireHandler {
             fromNode.bindRerouteIngredient(toNode.getInputs().get(inIdx));
         } else if (toNode.isReroute() && outIdx >= 0 && outIdx < fromNode.getOutputs().size()) {
             toNode.bindRerouteIngredient(fromNode.getOutputs().get(outIdx));
+        }
+        bindUnboundPin(fromNode, toNode, outIdx, inIdx);
+    }
+
+    /** An unbound module pin takes the resource, and the rate, of the first port it is wired to. */
+    private static void bindUnboundPin(RecipeNode fromNode, RecipeNode toNode, int outIdx, int inIdx) {
+        if (fromNode instanceof BoundaryPinNode pin && !pin.isBound()) {
+            int stackIdx = toNode.isReroute() ? 0 : inIdx;
+            if (stackIdx >= 0 && stackIdx < toNode.getInputs().size()) {
+                pin.bindIngredient(toNode.getInputs().get(stackIdx), toNode.getInputSlotRate(stackIdx, false));
+            }
+        } else if (toNode instanceof BoundaryPinNode pin && !pin.isBound()) {
+            int stackIdx = fromNode.isReroute() ? 0 : outIdx;
+            if (stackIdx >= 0 && stackIdx < fromNode.getOutputs().size()) {
+                pin.bindIngredient(fromNode.getOutputs().get(stackIdx), fromNode.getOutputSlotRate(stackIdx, false));
+            }
         }
     }
 
