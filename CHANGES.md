@@ -59,6 +59,57 @@ message and the "Exact Count" tooltip.
 Not changed: the count on cards embedded in a frame panel and the frame
 totals still show two decimals, because their slots have a fixed width.
 
+### Auto align
+
+A new setting, off by default, arranges the open page in a
+left-to-right flow on the grid. It is a checkbox "Enable Auto Align
+(left-to-right layout)" in the HUD settings tab and an "Auto Align"
+entry in the toolbar menu, translated in `en_us`, `ko_kr`, `ru_ru` and
+`zh_cn`. Grid snap is unchanged and stays a separate setting.
+
+While it is on, the page is arranged when the setting is switched on,
+when the grid size changes, and after every recorded change, once a
+drag or resize has ended. A card that is dragged therefore jumps back
+into its computed place. The new positions are saved and synced like
+any other move. Opening a page, undo and redo do not trigger it, and
+changes made by other team members do not either.
+
+The arrangement:
+
+- Cards, junctions, pins and modules are placed in columns that follow
+  the wires, producers on the left and consumers to the right. A
+  producer without inputs sits directly left of its first consumer.
+  Wires that close a loop are ignored when the columns are assigned.
+- Within a column, elements are ordered to reduce wire crossings, and
+  each column is centred vertically. Columns are 64 px apart and
+  elements in a column 24 px, both rounded up to the grid.
+- Groups that are not wired to each other are stacked top to bottom.
+  Elements without any wire go in one row below them.
+- The elements inside an expanded frame are arranged as one block. The
+  frame is moved and resized to fit around them and takes part in the
+  surrounding flow like a single card. Nested frames work the same way.
+- Folded and embedded frames keep their size and move as one unit
+  together with their hidden cards.
+- Sticky notes and frames without nodes are not rearranged. They only
+  move to the nearest grid point.
+- The top left corner of the arrangement is the top left corner of the
+  elements before, rounded to the grid.
+
+Arranging an already arranged page changes nothing. One undo step takes
+back a change together with the rearrangement it caused; switching the
+setting on is an undo step of its own.
+
+`AutoAlignLayout` in the new package `api.layout` computes and applies
+the arrangement and returns the command for undo and redo.
+`BoardSettings.isAutoAlignEnabled()` and `setAutoAlignEnabled()` are
+new and stored as `autoAlignEnabled`. `HistoryManager.amendLast()` is
+new and merges a follow-up into the latest command. `BoardScreen` runs
+the arrangement from its tick. No hotkey was added.
+
+New tests cover the left-to-right order on all four grid sizes, loops,
+unwired cards, that a second run changes nothing, undo and redo, frames
+as blocks, and saving the setting.
+
 ## Changes and fixes
 
 ### One shared count precision in the auto ratio solver

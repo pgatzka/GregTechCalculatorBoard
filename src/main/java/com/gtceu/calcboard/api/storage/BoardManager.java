@@ -217,6 +217,9 @@ public class BoardManager {
     public boolean isGridSnapEnabled() { return settings.isGridSnapEnabled(); }
     public void setGridSnapEnabled(boolean enabled) { settings.setGridSnapEnabled(enabled); }
 
+    public boolean isAutoAlignEnabled() { return settings.isAutoAlignEnabled(); }
+    public void setAutoAlignEnabled(boolean enabled) { settings.setAutoAlignEnabled(enabled); }
+
     public int getGridSnapSize() { return settings.getGridSnapSize(); }
     public void setGridSnapSize(int size) { settings.setGridSnapSize(size); }
     public int cycleGridSnapSize() { return settings.cycleGridSnapSize(); }

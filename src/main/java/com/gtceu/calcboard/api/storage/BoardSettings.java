@@ -45,6 +45,7 @@ public class BoardSettings {
     private double harmonizeSurplusTolerance = 0.02;
     private boolean gridSnapEnabled = false;
     private int gridSnapSize = 16;
+    private boolean autoAlignEnabled = false;
     private boolean showDebugInfo = false;
     private boolean autoRatioFractionalDefault = false;
     private boolean preserveFractionalAnchor = true;
@@ -76,6 +77,7 @@ public class BoardSettings {
         this.harmonizeSurplusTolerance = 0.02;
         this.gridSnapEnabled = false;
         this.gridSnapSize = 16;
+        this.autoAlignEnabled = false;
         this.showDebugInfo = false;
         this.autoRatioFractionalDefault = false;
         this.preserveFractionalAnchor = true;
@@ -109,6 +111,7 @@ public class BoardSettings {
         tag.putDouble("harmonizeSurplusTolerance", harmonizeSurplusTolerance);
         tag.putBoolean("gridSnapEnabled", gridSnapEnabled);
         tag.putInt("gridSnapSize", gridSnapSize);
+        tag.putBoolean("autoAlignEnabled", autoAlignEnabled);
         tag.putBoolean("showDebugInfo", showDebugInfo);
         tag.putBoolean("autoRatioFractionalDefault", autoRatioFractionalDefault);
         tag.putBoolean("preserveFractionalAnchor", preserveFractionalAnchor);
@@ -210,6 +213,9 @@ public class BoardSettings {
         }
         if (rootTag.contains("gridSnapEnabled")) {
             this.gridSnapEnabled = rootTag.getBoolean("gridSnapEnabled");
+        }
+        if (rootTag.contains("autoAlignEnabled")) {
+            this.autoAlignEnabled = rootTag.getBoolean("autoAlignEnabled");
         }
         if (rootTag.contains("gridSnapSize")) {
             this.gridSnapSize = rootTag.getInt("gridSnapSize");
@@ -462,6 +468,14 @@ public class BoardSettings {
 
     public void setGridSnapEnabled(boolean gridSnapEnabled) {
         this.gridSnapEnabled = gridSnapEnabled;
+    }
+
+    public boolean isAutoAlignEnabled() {
+        return autoAlignEnabled;
+    }
+
+    public void setAutoAlignEnabled(boolean autoAlignEnabled) {
+        this.autoAlignEnabled = autoAlignEnabled;
     }
 
     public int getGridSnapSize() {

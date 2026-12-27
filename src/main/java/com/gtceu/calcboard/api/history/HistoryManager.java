@@ -22,6 +22,21 @@ public class HistoryManager {
         }
     }
 
+    /**
+     * Adds a follow-up change to the most recent command, so that both are undone and redone together.
+     * Recorded as a command of its own when there is nothing to add to.
+     */
+    public void amendLast(BoardCommand followUp) {
+        if (followUp == null) return;
+        if (undoStack.isEmpty()) {
+            record(followUp);
+            return;
+        }
+        BoardCommand last = undoStack.pop();
+        undoStack.push(new BoardCommand.CompoundCommand(java.util.List.of(last, followUp), last.getDescription()));
+        redoStack.clear();
+    }
+
     public BoardCommand undo(FlowGraph graph) {
         if (undoStack.isEmpty() || graph == null) return null;
         BoardCommand cmd = undoStack.pop();

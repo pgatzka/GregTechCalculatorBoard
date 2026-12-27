@@ -74,6 +74,10 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     private final List<NodeWidget> nodeWidgets = new ArrayList<>();
     private final Map<RecipeNode, NodeWidget> widgetByNode = new HashMap<>();
     private final Map<String, NodeWidget> widgetByNodeId = new HashMap<>();
+    private boolean autoAlignPending = false;
+    private boolean autoAlignAmendsLastCommand = false;
+    private boolean lastAutoAlignEnabled = BoardManager.getInstance().isAutoAlignEnabled();
+    private int lastAutoAlignGridSize = BoardManager.getInstance().getGridSnapSize();
 
     private final BoardSelectionModel selectionModel = new BoardSelectionModel();
     private final BoardViewportTransform viewportTransform = new BoardViewportTransform();
@@ -310,6 +314,7 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
         }
         super.containerTick();
         teamSyncCoordinator.tick();
+        tickAutoAlign();
         dialogManager.tick();
         if (pageBrowserDrawer != null) {
             pageBrowserDrawer.tick();
@@ -531,6 +536,51 @@ public class BoardScreen extends AbstractContainerScreen<BoardMenu> implements I
     public void recordCommand(BoardCommand cmd) {
         BoardPage page = BoardManager.getInstance().getActivePage();
         if (page != null) page.getHistoryManager().record(cmd);
+        if (cmd != null && BoardManager.getInstance().isAutoAlignEnabled()) {
+            if (!autoAlignPending) autoAlignAmendsLastCommand = true;
+            autoAlignPending = true;
+        }
+    }
+
+    /**
+     * Runs auto align when it was switched on, when the grid size changed while it is on,
+     * and after every recorded change. Waits until a drag or resize has ended.
+     */
+    private void tickAutoAlign() {
+        BoardManager bm = BoardManager.getInstance();
+        boolean enabled = bm.isAutoAlignEnabled();
+        int gridSize = bm.getGridSnapSize();
+        boolean switchedOnOrGridChanged = enabled && (!lastAutoAlignEnabled || gridSize != lastAutoAlignGridSize);
+        lastAutoAlignEnabled = enabled;
+        lastAutoAlignGridSize = gridSize;
+        if (!enabled) {
+            autoAlignPending = false;
+            return;
+        }
+        if (switchedOnOrGridChanged && !autoAlignPending) {
+            autoAlignPending = true;
+            autoAlignAmendsLastCommand = false;
+        }
+        if (!autoAlignPending || getGraph() == null) return;
+        if (canvasHandler != null && !canvasHandler.getStateMachine().isInState(
+                com.gtceu.calcboard.client.gui.interaction.state.CanvasIdleState.class)) return;
+        autoAlignPending = false;
+        boolean amend = autoAlignAmendsLastCommand;
+        if (!amend && !ensureEditPermission()) return;
+
+        BoardCommand cmd = com.gtceu.calcboard.api.layout.AutoAlignLayout.apply(getGraph(), gridSize, node -> {
+            NodeWidget nw = widgetByNodeId.get(node.getId());
+            if (nw != null) return nw.getHeight();
+            return node.getCardHeight() > 0 ? node.getCardHeight() : (node.isReroute() ? 32 : 160);
+        });
+        if (cmd == null) return;
+        BoardPage page = bm.getActivePage();
+        if (page != null) {
+            if (amend) page.getHistoryManager().amendLast(cmd);
+            else page.getHistoryManager().record(cmd);
+        }
+        if (wireRenderer != null) wireRenderer.markDirty();
+        markTeamDirty();
     }
 
     @Override

@@ -62,6 +62,11 @@ public class HudSettingsTab extends AbstractSettingsTab {
         rowY += rowH + 2;
 
         drawCheckbox(graphics, font, x, rowY, w, rowH, mouseX, mouseY,
+                Component.translatable("gui.gtcalcboard.settings.auto_align").getString(),
+                bm.isAutoAlignEnabled());
+        rowY += rowH + 2;
+
+        drawCheckbox(graphics, font, x, rowY, w, rowH, mouseX, mouseY,
                 Component.translatable("gui.gtcalcboard.settings.show_debug_info").getString(),
                 bm.isShowDebugInfo());
         rowY += rowH + 2;
@@ -125,6 +130,13 @@ public class HudSettingsTab extends AbstractSettingsTab {
         }
         if (isInsideRow(mouseX, mouseY, x, rowY, w, rowH)) {
             bm.setGridSnapEnabled(!bm.isGridSnapEnabled());
+            onSettingsChanged();
+            return true;
+        }
+        rowY += rowH + 2;
+
+        if (isInsideRow(mouseX, mouseY, x, rowY, w, rowH)) {
+            bm.setAutoAlignEnabled(!bm.isAutoAlignEnabled());
             onSettingsChanged();
             return true;
         }

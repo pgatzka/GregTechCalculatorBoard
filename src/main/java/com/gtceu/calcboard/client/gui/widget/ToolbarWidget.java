@@ -343,6 +343,13 @@ public class ToolbarWidget {
             BoardManager.getInstance().saveForCurrentContext();
         }, true));
 
+        String alignStatus = BoardManager.getInstance().isAutoAlignEnabled() ? "ON" : "OFF";
+        String alignLabel = "⇶ " + Component.translatable("gui.gtcalcboard.toolbar.auto_align").getString() + ": " + alignStatus;
+        currentDropdownItems.add(new DropdownItem(alignLabel, null, () -> {
+            BoardManager.getInstance().setAutoAlignEnabled(!BoardManager.getInstance().isAutoAlignEnabled());
+            BoardManager.getInstance().saveForCurrentContext();
+        }, true));
+
         String slimStatus = BoardManager.getInstance().isSlimCardMode() ? "ON" : "OFF";
         String slimLabel = "□ " + Component.translatable("gui.gtcalcboard.toolbar.slim_card_mode").getString() + ": " + slimStatus;
         currentDropdownItems.add(new DropdownItem(slimLabel, null, () -> {
