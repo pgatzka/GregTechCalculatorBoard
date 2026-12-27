@@ -170,7 +170,7 @@ dependencies {
         // JEI Unofficial Runtime (StardustMINUS fork for Stellar Remnants)
         runtimeOnly fg.deobf("curse.maven:jei-unofficial-1642978:${jeiUnofficialFileId}")
     } else {
-        runtimeOnly fg.deobf("local:jei-${minecraft_version}-forge-${jei_runtime_version}:${jei_runtime_version}")
+        runtimeOnly fg.deobf("maven.modrinth:jei:${jei_runtime_modrinth_id}")
         // JEI++ (JEI Plus) Runtime (Loaded in pure JEI mode or when explicitly requested)
         if (isJeiOfficial || project.hasProperty('include_jei_plus')) {
             runtimeOnly fg.deobf("curse.maven:jei-plus-plus-1645653:${jeiPlusPlusFileId}")
@@ -199,28 +199,28 @@ dependencies {
     }
 
     // Thermal Series (CoFH Core, Thermal Foundation, Thermal Expansion, Thermal Cultivation)
-    compileOnly fg.deobf("local:cofh_core-${minecraft_version}-${cofh_core_version}:${cofh_core_version}")
-    testImplementation fg.deobf("local:cofh_core-${minecraft_version}-${cofh_core_version}:${cofh_core_version}")
-    compileOnly fg.deobf("local:thermal_foundation-${minecraft_version}-${thermal_foundation_version}:${thermal_foundation_version}")
-    testImplementation fg.deobf("local:thermal_foundation-${minecraft_version}-${thermal_foundation_version}:${thermal_foundation_version}")
-    compileOnly fg.deobf("local:thermal_expansion-${minecraft_version}-${thermal_expansion_version}:${thermal_expansion_version}")
-    testImplementation fg.deobf("local:thermal_expansion-${minecraft_version}-${thermal_expansion_version}:${thermal_expansion_version}")
-    compileOnly fg.deobf("local:thermal_cultivation-${minecraft_version}-${thermal_cultivation_version}:${thermal_cultivation_version}")
-    testImplementation fg.deobf("local:thermal_cultivation-${minecraft_version}-${thermal_cultivation_version}:${thermal_cultivation_version}")
+    compileOnly fg.deobf("maven.modrinth:cofh-core:${cofh_core_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:cofh-core:${cofh_core_modrinth_id}")
+    compileOnly fg.deobf("maven.modrinth:thermal-foundation:${thermal_foundation_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:thermal-foundation:${thermal_foundation_modrinth_id}")
+    compileOnly fg.deobf("maven.modrinth:thermal-expansion:${thermal_expansion_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:thermal-expansion:${thermal_expansion_modrinth_id}")
+    compileOnly fg.deobf("maven.modrinth:thermal-cultivation:${thermal_cultivation_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:thermal-cultivation:${thermal_cultivation_modrinth_id}")
     if (isEmi) {
-        runtimeOnly fg.deobf("local:cofh_core-${minecraft_version}-${cofh_core_version}:${cofh_core_version}")
-        runtimeOnly fg.deobf("local:thermal_foundation-${minecraft_version}-${thermal_foundation_version}:${thermal_foundation_version}")
-        runtimeOnly fg.deobf("local:thermal_expansion-${minecraft_version}-${thermal_expansion_version}:${thermal_expansion_version}")
-        runtimeOnly fg.deobf("local:thermal_cultivation-${minecraft_version}-${thermal_cultivation_version}:${thermal_cultivation_version}")
+        runtimeOnly fg.deobf("maven.modrinth:cofh-core:${cofh_core_modrinth_id}")
+        runtimeOnly fg.deobf("maven.modrinth:thermal-foundation:${thermal_foundation_modrinth_id}")
+        runtimeOnly fg.deobf("maven.modrinth:thermal-expansion:${thermal_expansion_modrinth_id}")
+        runtimeOnly fg.deobf("maven.modrinth:thermal-cultivation:${thermal_cultivation_modrinth_id}")
     }
 
     // Create & Create New Age (Test classpath support)
-    testImplementation fg.deobf("local:create-${minecraft_version}-${create_version}:${create_version}")
-    testImplementation fg.deobf("local:create-new-age-forge-${minecraft_version}-1.1.4:1.1.4")
+    testImplementation fg.deobf("maven.modrinth:create:${create_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:create-new-age:${create_new_age_modrinth_id}")
 
     // Applied Energistics 2 (AE2) API & Integration
-    compileOnly fg.deobf("local:appliedenergistics2-forge-${ae2_version}:${ae2_version}")
-    testImplementation fg.deobf("local:appliedenergistics2-forge-${ae2_version}:${ae2_version}")
+    compileOnly fg.deobf("maven.modrinth:ae2:${ae2_modrinth_id}")
+    testImplementation fg.deobf("maven.modrinth:ae2:${ae2_modrinth_id}")
 
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
