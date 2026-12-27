@@ -2,6 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
+    id 'jacoco'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
@@ -248,6 +249,16 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+
+tasks.named('jacocoTestReport', JacocoReport).configure {
+    dependsOn 'test'
+    sourceSets sourceSets.main, sourceSets.clipboard
+    reports {
+        html.required = true
+        xml.required = true
+    }
 }
 
 tasks.named('processResources', ProcessResources).configure {
